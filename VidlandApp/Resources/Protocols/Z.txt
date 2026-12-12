@@ -1,0 +1,389 @@
+# 由政务署中央登记处自动写入；手工修改此文件也会同步回管理端。
+# 每个步骤以 ## 开始，正文用 detail: / @语言.detail: 逐行写出。
+# 等级 Z
+@lang zh
+
+# 步骤 1：01 脱衣（5 分钟）（单独一段）
+##
+@en.title: 01 Undressing (5 min)
+@zh.title: 01 脱衣（5 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"04"、时钟码。
+@en.detail: 按顺序脱：袜 → 鞋（如穿着）。室内 Z 级通常赤足，袜需脱下折叠。
+@en.detail: 袜子折成小方块，袜口对齐；鞋跟朝外放在门线侧。
+@en.detail: 顺序错、折叠不齐：本步重拍。停录，回放，记表，合格即删。
+@zh.detail: 开拍：报案号、步号"04"、时钟码。
+@zh.detail: 按顺序脱：袜 → 鞋（如穿着）。室内 Z 级通常赤足，袜需脱下折叠。
+@zh.detail: 袜子折成小方块，袜口对齐；鞋跟朝外放在门线侧。
+@zh.detail: 顺序错、折叠不齐：本步重拍。停录，回放，记表，合格即删。
+
+# 步骤 2：02 持证件全裸展示（6 分钟）（单独一段）
+##
+@en.title: 02 Naked identity display with document (6 min)
+@zh.title: 02 持证件全裸展示（6 分钟）（单独一段）
+@en.detail: Open recording: case number, step "02", clock code.
+@en.detail: Stand naked on the mark, feet together, holding the identity document in the left hand at shoulder height, face of the document toward the lens.
+@en.detail: Keep the body fully visible; no crossed arms, no covering by hand or document.
+@en.detail: Document and face in one frame: hold the document beside the face 10 seconds, then at the chest 10 seconds, then lower it and let both arms hang 60 seconds.
+@en.detail: Camera holds front, left, right and back views for 15 seconds each; document and person remain in frame throughout.
+@en.detail: State: "I hold the document; it matches the record; I am present in person."
+@en.detail: Document covering the face, face leaving frame, any body covering, or an unclear statement: redo the step.
+@en.detail: Stop recording, review, log; delete once accepted.
+@zh.detail: 开拍：报案号、步号"02"、时钟码。
+@zh.detail: 全裸站在标记点，双脚并拢，左手持身份证件举至左肩高度，证件正面朝向镜头。
+@zh.detail: 右手放下证件以外的遮挡，双臂不得交叉、不得用手或证件遮住身体任何部位。
+@zh.detail: 证件与面部同框：先把证件贴近面部停 10 秒，再把证件移至胸前停 10 秒，最后放下证件双手垂于体侧停 60 秒。
+@zh.detail: 镜头从正面、左侧、右侧、背向各停 15 秒，全程证件与本人始终同框。
+@zh.detail: 口报："本人持证件，与记录一致，系本人亲自到场。"
+@zh.detail: 证件遮挡面部、面部离开画面、身体被遮挡、口报含混：本步重做。
+@zh.detail: 停录，回放，记表，合格即删。
+
+# 步骤 3：03 报到与着装申报（5 分钟）
+##
+@en.title: 03 报到与着装申报（5 分钟）
+@zh.title: 03 报到与着装申报（5 分钟）
+@en.detail: 检查前先从衣物篮取出全套六件穿好（上衣、内裤、裤装、袜、鞋），站定 30 秒。
+@en.detail: 在前厅入口站定，双脚并拢，正面朝向记录机。
+@en.detail: 答三问：申请编号、姓名、现住址；出示居留回执与税号，各 5 秒。
+@en.detail: 逐件口述：上衣、内裤、裤装、袜；说明颜色、材质、是否合身。
+@en.detail: 口述当日着装税总额，并报出四件合计。
+@en.detail: 漏项、错报、税算错：记一笔，本步重做。
+@zh.detail: 检查前先从衣物篮取出全套六件穿好（上衣、内裤、裤装、袜、鞋），站定 30 秒。
+@zh.detail: 在前厅入口站定，双脚并拢，正面朝向记录机。
+@zh.detail: 答三问：申请编号、姓名、现住址；出示居留回执与税号，各 5 秒。
+@zh.detail: 逐件口述：上衣、内裤、裤装、袜；说明颜色、材质、是否合身。
+@zh.detail: 口述当日着装税总额，并报出四件合计。
+@zh.detail: 漏项、错报、税算错：记一笔，本步重做。
+
+# 步骤 4：04 住所检查（8 分钟）
+##
+@en.title: 04 住所检查（8 分钟）
+@zh.title: 04 住所检查（8 分钟）
+@en.detail: 按《住所检查项目表》八项逐项执行：床铺、桌面、地面、储物、用电、通风、照明、安全。
+@en.detail: 每项口述现状，并用手指出检查位置，停留 5 秒。
+@en.detail: 八项中不足六项：本步不通过，整理后重查；重查仍不足，检查升一级。
+@zh.detail: 按《住所检查项目表》八项逐项执行：床铺、桌面、地面、储物、用电、通风、照明、安全。
+@zh.detail: 每项口述现状，并用手指出检查位置，停留 5 秒。
+@zh.detail: 八项中不足六项：本步不通过，整理后重查；重查仍不足，检查升一级。
+
+# 步骤 5：05 门线移交（3 分钟）
+##
+@en.title: 05 门线移交（3 分钟）
+@zh.title: 05 门线移交（3 分钟）
+@en.detail: 包袋放在门线内侧，拉开全部拉链，袋口朝外。
+@en.detail: 取出手机、钥匙、钱包、纸片、药品，逐件展示 5 秒，放入托盘。
+@en.detail: 手机必须关机；不得携带未申报物品。
+@en.detail: 漏取或托盘内有未展示物品：本步重做。
+@zh.detail: 包袋放在门线内侧，拉开全部拉链，袋口朝外。
+@zh.detail: 取出手机、钥匙、钱包、纸片、药品，逐件展示 5 秒，放入托盘。
+@zh.detail: 手机必须关机；不得携带未申报物品。
+@zh.detail: 漏取或托盘内有未展示物品：本步重做。
+
+# 步骤 6：06 内层剥离（6 分钟）（单独一段）
+##
+@en.title: 06 内层剥离（6 分钟）（单独一段）
+@zh.title: 06 内层剥离（6 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"05"、时钟码。
+@en.detail: 按顺序脱：上衣 → 裤装 → 内裤。
+@en.detail: 上衣正面朝上，裤装裤线对齐，内裤压在最下层。
+@en.detail: 每件折叠不少于 25 秒；不得单脚跳、不得扶墙、不得遮挡面部。
+@en.detail: 顺序错、折叠不齐、遮挡：本步重拍。停录，回放，记表，合格即删。
+@zh.detail: 开拍：报案号、步号"05"、时钟码。
+@zh.detail: 按顺序脱：上衣 → 裤装 → 内裤。
+@zh.detail: 上衣正面朝上，裤装裤线对齐，内裤压在最下层。
+@zh.detail: 每件折叠不少于 25 秒；不得单脚跳、不得扶墙、不得遮挡面部。
+@zh.detail: 顺序错、折叠不齐、遮挡：本步重拍。停录，回放，记表，合格即删。
+
+# 步骤 7：07 全裸站位（3 分钟）（单独一段）
+##
+@en.title: 07 全裸站位（3 分钟）（单独一段）
+@zh.title: 07 全裸站位（3 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"06"、时钟码。
+@en.detail: 全裸站在前厅中央标记点，双脚并拢，脚跟相贴。
+@en.detail: 双臂下垂，目视镜头，保持 120 秒。
+@en.detail: 晃动超过两次、低头、闭眼、出声、脚掌离地：重新计时。
+@en.detail: 停录，回放，记表，合格即删。
+@zh.detail: 开拍：报案号、步号"06"、时钟码。
+@zh.detail: 全裸站在前厅中央标记点，双脚并拢，脚跟相贴。
+@zh.detail: 双臂下垂，目视镜头，保持 120 秒。
+@zh.detail: 晃动超过两次、低头、闭眼、出声、脚掌离地：重新计时。
+@zh.detail: 停录，回放，记表，合格即删。
+
+# 步骤 8：08 口腔检查（6 分钟）（单独一段）
+##
+@en.title: 08 口腔检查（6 分钟）（单独一段）
+@zh.title: 08 口腔检查（6 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"07"、时钟码。
+@en.detail: 张口，舌上抬、下压、左移、右移各 6 秒；舌尖抵上颚，露舌下 6 秒。
+@en.detail: 头后仰，露牙龈与上颚 6 秒；发"啊"声 6 秒。
+@en.detail: 不接触、不使用器械、不遮挡面部。
+@en.detail: 任一项不足时或遮挡：本步重拍。
+@en.detail: 结束报告："报告：口腔，无夹带。"
+@zh.detail: 开拍：报案号、步号"07"、时钟码。
+@zh.detail: 张口，舌上抬、下压、左移、右移各 6 秒；舌尖抵上颚，露舌下 6 秒。
+@zh.detail: 头后仰，露牙龈与上颚 6 秒；发"啊"声 6 秒。
+@zh.detail: 不接触、不使用器械、不遮挡面部。
+@zh.detail: 任一项不足时或遮挡：本步重拍。
+@zh.detail: 结束报告："报告：口腔，无夹带。"
+
+# 步骤 9：09 双手检查（5 分钟）（单独一段）
+##
+@en.title: 09 双手检查（5 分钟）（单独一段）
+@zh.title: 09 双手检查（5 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"08"、时钟码。
+@en.detail: 掌心、掌背各 12 秒；五指分开，露指缝；握拳再张开两次。
+@en.detail: 手腕内侧、外侧各 6 秒；逐指屈伸一次。
+@en.detail: 不戴饰物；指甲不得长过指尖。
+@en.detail: 漏一面、手指并拢、戴饰物：本步重拍。
+@en.detail: 结束报告："报告：双手，无夹带。"
+@zh.detail: 开拍：报案号、步号"08"、时钟码。
+@zh.detail: 掌心、掌背各 12 秒；五指分开，露指缝；握拳再张开两次。
+@zh.detail: 手腕内侧、外侧各 6 秒；逐指屈伸一次。
+@zh.detail: 不戴饰物；指甲不得长过指尖。
+@zh.detail: 漏一面、手指并拢、戴饰物：本步重拍。
+@zh.detail: 结束报告："报告：双手，无夹带。"
+
+# 步骤 10：10 腋下检查（5 分钟）（单独一段）
+##
+@en.title: 10 腋下检查（5 分钟）（单独一段）
+@zh.title: 10 腋下检查（5 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"09"、时钟码。
+@en.detail: 抬左臂，露腋下 12 秒；抬右臂，露腋下 12 秒。
+@en.detail: 左右各转 45 度，露腋后线各 6 秒。
+@en.detail: 不得夹臂、不得遮挡、不得含胸。
+@en.detail: 任一侧不足时或遮挡：本步重拍。
+@en.detail: 结束报告："报告：腋下，无夹带。"
+@zh.detail: 开拍：报案号、步号"09"、时钟码。
+@zh.detail: 抬左臂，露腋下 12 秒；抬右臂，露腋下 12 秒。
+@zh.detail: 左右各转 45 度，露腋后线各 6 秒。
+@zh.detail: 不得夹臂、不得遮挡、不得含胸。
+@zh.detail: 任一侧不足时或遮挡：本步重拍。
+@zh.detail: 结束报告："报告：腋下，无夹带。"
+
+# 步骤 11：11 足部检查（7 分钟）（单独一段）
+##
+@en.title: 11 足部检查（7 分钟）（单独一段）
+@zh.title: 11 足部检查（7 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"10"、时钟码。
+@en.detail: 抬左脚，五趾张开，足底正对镜头 15 秒；逐一分开趾缝。
+@en.detail: 按压足心、足弓各 6 秒；脚跟、脚背各 6 秒。
+@en.detail: 换右脚重复。单脚站立可扶墙，不得坐下。
+@en.detail: 趾缝未分、足底未对准、提前放下：该脚重查。
+@en.detail: 结束报告："报告：足部，无夹带。"
+@zh.detail: 开拍：报案号、步号"10"、时钟码。
+@zh.detail: 抬左脚，五趾张开，足底正对镜头 15 秒；逐一分开趾缝。
+@zh.detail: 按压足心、足弓各 6 秒；脚跟、脚背各 6 秒。
+@zh.detail: 换右脚重复。单脚站立可扶墙，不得坐下。
+@zh.detail: 趾缝未分、足底未对准、提前放下：该脚重查。
+@zh.detail: 结束报告："报告：足部，无夹带。"
+
+# 步骤 12：12 胸腹与背部（6 分钟）（单独一段）
+##
+@en.title: 12 胸腹与背部（6 分钟）（单独一段）
+@zh.title: 12 胸腹与背部（6 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"11"、时钟码。
+@en.detail: 双臂上举，露胸下缘与腹部 15 秒；侧转，露腰侧各 8 秒。
+@en.detail: 背向，双臂上举，露肩胛与后背 15 秒；再回正。
+@en.detail: 不得含胸、不得遮挡、不得贴墙。
+@en.detail: 任一面不足时或遮挡：本步重拍。
+@en.detail: 结束报告："报告：胸腹背，无夹带。"
+@zh.detail: 开拍：报案号、步号"11"、时钟码。
+@zh.detail: 双臂上举，露胸下缘与腹部 15 秒；侧转，露腰侧各 8 秒。
+@zh.detail: 背向，双臂上举，露肩胛与后背 15 秒；再回正。
+@zh.detail: 不得含胸、不得遮挡、不得贴墙。
+@zh.detail: 任一面不足时或遮挡：本步重拍。
+@zh.detail: 结束报告："报告：胸腹背，无夹带。"
+
+# 步骤 13：13 腹股沟与私处（8 分钟）（单独一段）
+##
+@en.title: 13 腹股沟与私处（8 分钟）（单独一段）
+@zh.title: 13 腹股沟与私处（8 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"12"、时钟码。
+@en.detail: 分腿站立，与肩同宽，露腹股沟与大腿内侧 15 秒。
+@en.detail: 男性：托起阴茎与阴囊整体，向上提拉 5 秒；左右各拉伸 5 秒；
+@en.detail: 两指由根部向龟头方向捏压一次（不翻包皮）；露会阴 5 秒。
+@en.detail: 女性：两指将大阴唇向两侧拨开，保持 15 秒；露阴道口表层，不进入。
+@en.detail: 仅外部：不进入、不接触内部、不使用器械、不拍特写。
+@en.detail: 时长不足、遮挡、拒绝执行：本步判不合格，检查升一级。
+@en.detail: 结束报告："报告：腹股沟，无夹带。"
+@zh.detail: 开拍：报案号、步号"12"、时钟码。
+@zh.detail: 分腿站立，与肩同宽，露腹股沟与大腿内侧 15 秒。
+@zh.detail: 男性：托起阴茎与阴囊整体，向上提拉 5 秒；左右各拉伸 5 秒；
+@zh.detail: 两指由根部向龟头方向捏压一次（不翻包皮）；露会阴 5 秒。
+@zh.detail: 女性：两指将大阴唇向两侧拨开，保持 15 秒；露阴道口表层，不进入。
+@zh.detail: 仅外部：不进入、不接触内部、不使用器械、不拍特写。
+@zh.detail: 时长不足、遮挡、拒绝执行：本步判不合格，检查升一级。
+@zh.detail: 结束报告："报告：腹股沟，无夹带。"
+
+# 步骤 14：14 臀部检查（7 分钟）（单独一段）
+##
+@en.title: 14 臀部检查（7 分钟）（单独一段）
+@zh.title: 14 臀部检查（7 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"13"、时钟码。
+@en.detail: 背向，双腿分开，上半身前弯，臀部抬高。
+@en.detail: 第一遍：双手分开臀部两侧，露肛周外缘，保持 25 秒。
+@en.detail: 恢复站立，再弯腰；第二遍：分开臀部，保持 15 秒。
+@en.detail: 不进入、不接触、不使用器械；不得回头、不得夹臀。
+@en.detail: 任一遍不足时、手未分开、遮挡：本步重拍。
+@en.detail: 结束报告："报告：臀部，两遍，无夹带。"
+@zh.detail: 开拍：报案号、步号"13"、时钟码。
+@zh.detail: 背向，双腿分开，上半身前弯，臀部抬高。
+@zh.detail: 第一遍：双手分开臀部两侧，露肛周外缘，保持 25 秒。
+@zh.detail: 恢复站立，再弯腰；第二遍：分开臀部，保持 15 秒。
+@zh.detail: 不进入、不接触、不使用器械；不得回头、不得夹臀。
+@zh.detail: 任一遍不足时、手未分开、遮挡：本步重拍。
+@zh.detail: 结束报告："报告：臀部，两遍，无夹带。"
+
+# 步骤 15：15 深蹲与全身复查（6 分钟）（单独一段）
+##
+@en.title: 15 深蹲与全身复查（6 分钟）（单独一段）
+@zh.title: 15 深蹲与全身复查（6 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"14"、时钟码。
+@en.detail: 双手抱头，双腿分开，慢速深蹲 10 次：下 3 秒、底 2 秒、起 3 秒。
+@en.detail: 脚跟不得离地；反弹、加速、手离头：该次不计，补做。
+@en.detail: 复查：正面、左侧、背向各 15 秒，一次录完。
+@en.detail: 深蹲不足或复查遮挡：本步重拍。
+@en.detail: 结束报告："报告：深蹲，完成十次。"
+@zh.detail: 开拍：报案号、步号"14"、时钟码。
+@zh.detail: 双手抱头，双腿分开，慢速深蹲 10 次：下 3 秒、底 2 秒、起 3 秒。
+@zh.detail: 脚跟不得离地；反弹、加速、手离头：该次不计，补做。
+@zh.detail: 复查：正面、左侧、背向各 15 秒，一次录完。
+@zh.detail: 深蹲不足或复查遮挡：本步重拍。
+@zh.detail: 结束报告："报告：深蹲，完成十次。"
+
+# 步骤 16：16 第二轮 · 口腔与双手（6 分钟）（单独一段）
+##
+@en.title: 16 第二轮 · 口腔与双手（6 分钟）（单独一段）
+@zh.title: 16 第二轮 · 口腔与双手（6 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"15"、时钟码。
+@en.detail: 口腔：按第 07 步标准重查一遍，每项 5 秒。
+@en.detail: 双手：按第 08 步标准重查一遍，每面 10 秒。
+@en.detail: Movements, angles and timing identical to round one; your body remembers, yet you must still name each part aloud, no shortcuts, no lowering your gaze
+@en.detail: 任一项不合格：本步重拍，并记一笔。
+@en.detail: 结束报告："报告：口腔、双手，第二轮无夹带。"
+@zh.detail: 开拍：报案号、步号"15"、时钟码。
+@zh.detail: 口腔：按第 07 步标准重查一遍，每项 5 秒。
+@zh.detail: 双手：按第 08 步标准重查一遍，每面 10 秒。
+@zh.detail: 动作、角度、时长与第一轮逐项一致；第一轮怎么做，这一秒不落地就怎么做。身体已经记住了动作，但仍须一遍一遍报出部位名称，不得省略、不得低头。
+@zh.detail: 任一项不合格：本步重拍，并记一笔。
+@zh.detail: 结束报告："报告：口腔、双手，第二轮无夹带。"
+
+# 步骤 17：17 第二轮 · 足部与胸腹背（7 分钟）（单独一段）
+##
+@en.title: 17 第二轮 · 足部与胸腹背（7 分钟）（单独一段）
+@zh.title: 17 第二轮 · 足部与胸腹背（7 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"16"、时钟码。
+@en.detail: 足部：左右各按第 10 步标准重查，足底 15 秒。
+@en.detail: 胸腹背：按第 11 步标准重查，三个面各 12 秒。
+@en.detail: 任一项不足时或遮挡：本步重拍。
+@en.detail: 结束报告："报告：足部、胸腹背，第二轮无夹带。"
+@zh.detail: 开拍：报案号、步号"16"、时钟码。
+@zh.detail: 足部：左右各按第 10 步标准重查，足底 15 秒。
+@zh.detail: 胸腹背：按第 11 步标准重查，三个面各 12 秒。
+@zh.detail: 任一项不足时或遮挡：本步重拍。
+@zh.detail: 结束报告："报告：足部、胸腹背，第二轮无夹带。"
+
+# 步骤 18：18 第二轮 · 腹股沟与臀部（8 分钟）（单独一段）
+##
+@en.title: 18 第二轮 · 腹股沟与臀部（8 分钟）（单独一段）
+@zh.title: 18 第二轮 · 腹股沟与臀部（8 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"17"、时钟码。
+@en.detail: 腹股沟：按第 12 步标准重查，保持 15 秒。
+@en.detail: 臀部：按第 13 步标准重查，保持 15 秒。
+@en.detail: 仅外部；不进入、不接触内部、不使用器械。
+@en.detail: 任一项不合格：本步判不合格，检查升一级。
+@en.detail: 结束报告："报告：腹股沟、臀部，第二轮无夹带。"
+@zh.detail: 开拍：报案号、步号"17"、时钟码。
+@zh.detail: 腹股沟：按第 12 步标准重查，保持 15 秒。
+@zh.detail: 臀部：按第 13 步标准重查，保持 15 秒。
+@zh.detail: 仅外部；不进入、不接触内部、不使用器械。
+@zh.detail: 任一项不合格：本步判不合格，检查升一级。
+@zh.detail: 结束报告："报告：腹股沟、臀部，第二轮无夹带。"
+
+# 步骤 19：19 全裸答辩三问（4 分钟）
+##
+@en.title: 19 全裸答辩三问（4 分钟）
+@zh.title: 19 全裸答辩三问（4 分钟）
+@en.detail: 全裸站立，双手垂于体侧，不得穿衣、不得遮挡。答三问，每问一句，不得展开、不得看稿：
+@en.detail: 一、申报是否真实；二、是否理解本次结果；三、是否还有补充。
+@en.detail: 追加一问：今天哪一项你最想跳过，为什么。答不出或说"没有"：该题重答。
+@en.detail: 答非所问、沉默超过 5 秒、反问：该题重答。本步不录像。
+@zh.detail: 全裸站立，双手垂于体侧，不得穿衣、不得遮挡。答三问，每问一句，不得展开、不得看稿：
+@zh.detail: 一、申报是否真实；二、是否理解本次结果；三、是否还有补充。
+@zh.detail: 追加一问：今天哪一项你最想跳过，为什么。答不出或说"没有"：该题重答。
+@zh.detail: 答非所问、沉默超过 5 秒、反问：该题重答。本步不录像。
+
+# 步骤 20：20 等候处理（8 分钟）
+##
+@en.title: 20 等候处理（8 分钟）
+@zh.title: 20 等候处理（8 分钟）
+@en.detail: 面向前厅墙角，双脚并拢，双手垂于体侧，保持静止。
+@en.detail: 不得说话、不得倚墙、不得回头、不得蹲下、不得看时间。
+@en.detail: 每移动一次加 2 分钟；累计三次，本步重做。
+@en.detail: 本段用于住所与税务复核，剩余时间不预告。
+@zh.detail: 面向前厅墙角，双脚并拢，双手垂于体侧，保持静止。
+@zh.detail: 不得说话、不得倚墙、不得回头、不得蹲下、不得看时间。
+@zh.detail: 每移动一次加 2 分钟；累计三次，本步重做。
+@zh.detail: 本段用于住所与税务复核，剩余时间不预告。
+
+# 步骤 21：21 随机复检（6 分钟）（单独一段）
+##
+@en.title: 21 随机复检（6 分钟）（单独一段）
+@zh.title: 21 随机复检（6 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"20"、时钟码。
+@en.detail: 掷骰四次，决定四个部位：1 口腔 / 2 双手 / 3 腋下 / 4 足部 / 5 胸腹背 / 6 腹股沟或臀部（掷硬币定）。
+@en.detail: 每部位按原标准重查 15 秒。
+@en.detail: 任一项不合格：退回对应步骤重拍，等候时间不补。
+@en.detail: 停录，回放，记表，合格即删。
+@zh.detail: 开拍：报案号、步号"20"、时钟码。
+@zh.detail: 掷骰四次，决定四个部位：1 口腔 / 2 双手 / 3 腋下 / 4 足部 / 5 胸腹背 / 6 腹股沟或臀部（掷硬币定）。
+@zh.detail: 每部位按原标准重查 15 秒。
+@zh.detail: 任一项不合格：退回对应步骤重拍，等候时间不补。
+@zh.detail: 停录，回放，记表，合格即删。
+
+# 步骤 22：专项 · 背身自证（10 分钟）
+##
+@en.title: Special · Rear self-attestation (10 min)
+@zh.title: 专项 · 背身自证（10 分钟）
+@en.detail: Open recording: case number, step "SPECIAL", clock code.
+@en.detail: Stand with back to the main camera, feet apart, knees straight; never turn to look.
+@en.detail: Reach both hands behind you and, by touch alone, part and present each named area; the camera records from behind.
+@en.detail: Hold each area 20 seconds while reporting aloud what you feel and that nothing is concealed.
+@en.detail: Four areas: shoulder blades and upper back, waist and flanks, backs of thighs and behind knees, perineum and anal margin.
+@en.detail: No mirror, no assistant; hands leaving the area stops the clock and that area restarts.
+@en.detail: Stop recording, review, log; delete once accepted.
+@zh.detail: 开拍：报案号、步号"SPECIAL"、时钟码。
+@zh.detail: 背向主镜头站定，双脚分开，膝盖伸直，全程不得转身回看。
+@zh.detail: 双手绕至身后，仅凭触觉逐一分开展示所指部位，镜头自后方拍摄。
+@zh.detail: 每处保持 20 秒，同时口报所触到的状态与"无夹带"。
+@zh.detail: 共四处：肩胛与后背、腰侧、大腿后侧与腘窝、会阴与肛周外缘。
+@zh.detail: 不设镜子、不由他人协助；手离位即停表，该处重新计时。
+@zh.detail: 停录，回放，记表，合格即删。
+
+# 步骤 23：23 着装还原（5 分钟）（单独一段）
+##
+@en.title: 23 着装还原（5 分钟）（单独一段）
+@zh.title: 23 着装还原（5 分钟）（单独一段）
+@en.detail: 开拍：报案号、步号"21"、时钟码。
+@en.detail: 按顺序穿：内裤 → 裤装 → 上衣 → 袜。
+@en.detail: 全程 4 分钟内完成；超时每 30 秒记一笔。
+@en.detail: 上衣下摆拉平，袜口对齐；站立 30 秒接受外观检查。
+@en.detail: 顺序错、超时、衣物不整：本步重拍。停录，回放，记表，合格即删。
+@zh.detail: 开拍：报案号、步号"21"、时钟码。
+@zh.detail: 按顺序穿：内裤 → 裤装 → 上衣 → 袜。
+@zh.detail: 全程 4 分钟内完成；超时每 30 秒记一笔。
+@zh.detail: 上衣下摆拉平，袜口对齐；站立 30 秒接受外观检查。
+@zh.detail: 顺序错、超时、衣物不整：本步重拍。停录，回放，记表，合格即删。
+
+# 步骤 24：24 分段复核与归档（6 分钟）
+##
+@en.title: 24 分段复核与归档（6 分钟）
+@zh.title: 24 分段复核与归档（6 分钟）
+@en.detail: 逐段确认《分段复核表》：步号、部位、时长、合格／不合格。
+@en.detail: 确认记录机无残留；口述销毁声明，退出应用，关闭飞行模式。
+@en.detail: 在终端输入归档码，提交记录单、分段复核表、住所检查表。
+@en.detail: 本人盖章；未盖章、未销证：本日程序未完成。
+@zh.detail: 逐段确认《分段复核表》：步号、部位、时长、合格／不合格。
+@zh.detail: 确认记录机无残留；口述销毁声明，退出应用，关闭飞行模式。
+@zh.detail: 在终端输入归档码，提交记录单、分段复核表、住所检查表。
+@zh.detail: 本人盖章；未盖章、未销证：本日程序未完成。
+

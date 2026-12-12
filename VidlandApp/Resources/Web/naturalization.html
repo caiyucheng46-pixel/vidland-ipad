@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>维兰德公国 · 归化登记</title>
+<style>
+  :root{--navy:#0b1d2f;--deep:#081626;--gold:#c9a763;--gold2:#e8d39e;--ink:#e8eef5;--mut:#9fb0c2;--line:#223349}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--deep);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1020px;margin:0 auto;padding:24px 20px 120px}
+  header.top{display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid var(--line);
+    border-radius:14px;background:linear-gradient(160deg,#122a44,#0a1929)}
+  header.top .seal{width:44px;height:44px;flex:0 0 auto}
+  header.top h1{font-size:19px;margin:0;font-family:Georgia,"Songti SC",serif;letter-spacing:.5px}
+  header.top p{margin:2px 0 0;color:var(--mut);font-size:12px}
+  .hero{margin:22px 0 10px;font-size:24px;font-family:Georgia,"Songti SC",serif;color:var(--gold2)}
+  .lede{color:var(--mut);margin:0 0 22px;max-width:720px}
+  .stage{border:1px solid var(--line);border-radius:14px;background:#0d2033;margin:14px 0;overflow:hidden}
+  .stage>button.head{width:100%;min-height:56px;display:flex;align-items:center;gap:14px;
+    background:none;border:0;color:var(--ink);padding:14px 18px;text-align:left;cursor:pointer}
+  .num{width:34px;height:34px;flex:0 0 auto;border-radius:50%;border:1px solid var(--gold);
+    color:var(--gold2);display:grid;place-items:center;font-size:14px}
+  .stage.done .num{background:var(--gold);color:#0a1929}
+  .stage .htxt{flex:1}
+  .stage .htxt b{display:block;font-size:16px}
+  .stage .htxt small{color:var(--mut)}
+  .pill{font-size:12px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);color:var(--mut)}
+  .stage.done .pill{color:#7fd6a6;border-color:#2f6b4d}
+  .body{padding:0 18px 18px;display:none}
+  .stage.open .body{display:block}
+  .doc{background:#0a1929;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .doc h4{margin:0 0 6px;color:var(--gold2);font-size:15px}
+  .doc p{margin:4px 0;color:#c8d5e2;font-size:14px}
+  .oath{background:#0a1929;border-left:3px solid var(--gold);border-radius:8px;
+    padding:14px 16px;margin:12px 0;color:#dbe5ef;font-family:Georgia,"Songti SC",serif;font-size:15px}
+  .frow{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+  .frow label{font-size:13px;color:var(--mut)}
+  .frow input,.frow textarea,.frow select{background:#0a1929;border:1px solid var(--line);
+    border-radius:9px;color:var(--ink);padding:11px 12px;font-size:16px;min-height:44px}
+  .frow textarea{min-height:88px}
+  .btn{appearance:none;border:1px solid var(--gold);background:linear-gradient(180deg,#1b3a5a,#10263c);
+    color:var(--gold2);border-radius:9px;padding:0 18px;min-height:46px;font-size:15px;cursor:pointer}
+  .btn.primary{background:var(--gold);color:#0a1929;font-weight:600}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .capbox{border:1px dashed var(--gold);border-radius:10px;padding:14px;margin:12px 0;background:#0a1929}
+  .capbox .m{font-size:13px;color:var(--mut);margin-bottom:10px}
+  .takes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .take{font-size:12px;color:#7fd6a6;border:1px solid #2f6b4d;border-radius:16px;padding:3px 10px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#122a44;
+    border:1px solid var(--gold);color:var(--gold2);padding:12px 18px;border-radius:10px;
+    font-size:14px;z-index:50;display:none;max-width:90%}
+  .note{font-size:12px;color:var(--mut)}
+  .req{color:var(--gold2);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img class="seal" src="icons/portal.svg" alt="">
+    <div>
+      <h1>归化登记 · Naturalisation</h1>
+      <p>政务署中央登记处 · 全部影像以标准算法加密后存于本机影像库</p>
+    </div>
+  </header>
+
+  <h2 class="hero">归化申请与宣誓流程</h2>
+  <p class="lede">下列阶段按顺序完成。每个影像阶段均需在设备上现场拍摄并即时加密封存，
+  申请人资料与影像不出本机。审核人员在管理区影像库中查阅。</p>
+
+  <div id="stages"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var NATIVE = window.vdlNative || {
+    captureVideo:function(k,l,n){return Promise.resolve({ok:false,error:'原生影像桥不可用'});},
+    capturePhoto:function(k,l,n){return Promise.resolve({ok:false,error:'原生影像桥不可用'});},
+    list:function(){return Promise.resolve({assets:[]});}
+  };
+  var $ = function(s){return document.querySelector(s);};
+  function toast(t){var el=$('#toast');el.textContent=t;el.style.display='block';
+    clearTimeout(el._t);el._t=setTimeout(function(){el.style.display='none';},2600);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+  var DOCS = [
+    {id:'d1',title:'归化申请书',text:'填写个人身份、居留与家庭信息，确认所填内容真实无误。'}
+  ];
+  var STAGES = [
+    {id:'identity',title:'身份与资格确认',kind:'natIdentity',
+      body:'<div class="doc"><h4>所需文档</h4>'+
+           '<p>· 现行居留凭证　· 出生登记摘录　· 无犯罪记录证明　· 语言能力证明</p></div>'+
+           '<div class="frow"><label>个人档案号</label><input data-f="ref" placeholder="VDL-XXXXXXXX"></div>'+
+           '<div class="frow"><label>现持身份类别</label><select data-f="current">'+
+           '<option>临时居留 D</option><option>长期居留 TR</option><option>永久居留 PR</option></select></div>',
+      caps:[{k:'natIdentity',label:'身份确认 · 面部与证件',mode:'video'}]},
+
+    {id:'declaration',title:'归化声明宣读',kind:'natReading',
+      body:'<div class="doc"><h4>声明文本</h4>'+
+           '<p>本人郑重声明：所提交之全部材料真实、完整；本人理解归化之权利义务，'+
+           '并愿意接受政务署中央登记处之审查。</p></div>'+
+           '<div class="oath">我以本人名义确认上述声明，并承担相应责任。</div>',
+      caps:[{k:'natReading',label:'宣读过程 · 全程影像',mode:'video'}]},
+
+    {id:'integration',title:'融入与语言陈述',kind:'natReading',
+      body:'<div class="doc"><h4>陈述要点</h4><p>· 居住年限　· 语言能力　·  civic duties 认知　· 双重国籍状况</p></div>'+
+           '<div class="frow"><label>居住与融入陈述</label><textarea data-f="integration" placeholder="请填写"></textarea></div>'+
+           '<div class="frow"><label>双重国籍状况</label><textarea data-f="dual" placeholder="请填写"></textarea></div>',
+      caps:[{k:'natReading',label:'陈述过程 · 全程影像',mode:'video'}]},
+
+    {id:'documents',title:'文档核验影像',kind:'natDocument',
+      body:'<div class="doc"><h4>核验要求</h4><p>逐份展示并拍摄下列文档的原件：出生登记、居留凭证、'+
+           '语言证明、无犯罪记录证明。</p></div>',
+      caps:[{k:'natDocument',label:'文档逐份拍摄',mode:'photo'},
+            {k:'natDocument',label:'文档核验全程影像',mode:'video'}]},
+
+    {id:'oath',title:'归化宣誓',kind:'natOath',
+      body:'<div class="oath">我宣誓：忠诚于维兰德公国，遵守其法律与秩序，'+
+           '履行公民义务，维护共同体之安宁与尊严。</div>'+
+           '<p class="note">宣誓须本人完整宣读，影像即时加密封存，供审核查验。</p>',
+      caps:[{k:'natOath',label:'宣誓全程影像',mode:'video'}]},
+
+    {id:'review',title:'提交与核验',kind:'natOath',
+      body:'<div class="doc"><h4>提交前自查</h4><p>确认全部字段与影像阶段均已完成。'+
+           '审核人员将在管理区影像库中逐项核验。</p></div>',
+      caps:[]}
+  ];
+
+  var done = {};
+  function render(){
+    var host = $('#stages'); host.innerHTML = '';
+    STAGES.forEach(function(s,i){
+      var caps = s.caps||[];
+      var complete = !!done[s.id] && caps.every(function(c){return done[s.id+':'+c.label];});
+      var el = document.createElement('section');
+      el.className = 'stage' + (complete?' done':'') + (i===0?' open':'');
+      el.innerHTML =
+        '<button class="head"><span class="num">'+(i+1)+'</span>'+
+        '<span class="htxt"><b>'+esc(s.title)+'</b><small>'+esc(s.id)+'</small></span>'+
+        '<span class="pill">'+(complete?'已完成':'待完成')+'</span></button>'+
+        '<div class="body">'+s.body+
+        '<div class="capbox"><div class="m">现场采集 · 加密封存于本机影像库，不设时长与总量限制</div>'+
+        caps.map(function(c,j){
+          var key=s.id+':'+c.label;
+          var ok=done[key];
+          return '<div class="btnrow"><button class="btn '+(ok?'':'primary')+'" data-cap="'+i+':'+j+'">'+
+            (ok?'重新拍摄':(c.mode==='photo'?'拍摄照片':'拍摄视频'))+' · '+esc(c.label)+'</button></div>';
+        }).join('')+
+        '<div class="takes">'+(done[s.id+'_ids']||[]).map(function(x){
+          return '<span class="take">◈ 已封存</span>';}).join('')+'</div>'+
+        '</div>'+
+        '<div class="btnrow"><button class="btn" data-next="'+i+'" '+(caps.length?'':'')+'>确认本阶段</button></div>'+
+        '</div>';
+      host.appendChild(el);
+    });
+    host.querySelectorAll('.head').forEach(function(b){
+      b.addEventListener('click',function(){b.parentNode.classList.toggle('open');});
+    });
+    host.querySelectorAll('[data-cap]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var p=b.getAttribute('data-cap').split(':'), si=+p[0], ci=+p[1];
+        var s=STAGES[si], c=s.caps[ci];
+        var fn = c.mode==='photo'?NATIVE.capturePhoto:NATIVE.captureVideo;
+        fn.call(NATIVE, c.k, s.title+' · '+c.label, s.id).then(function(r){
+          if(!r||!r.ok){toast('采集未完成：'+((r&&r.error)||'已取消'));return;}
+          done[s.id+':'+c.label]=true;
+          done[s.id+'_ids']=(done[s.id+'_ids']||[]).concat([r.id]);
+          done[s.id]=true;
+          toast('影像已加密封存');render();
+        });
+      });
+    });
+    host.querySelectorAll('[data-next]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var i=+b.getAttribute('data-next'), s=STAGES[i];
+        var caps=s.caps||[];
+        var missing=caps.filter(function(c){return !done[s.id+':'+c.label];});
+        if(missing.length){toast('本阶段尚有影像未采集');return;}
+        done[s.id]=true;toast(s.title+' · 已确认');render();
+      });
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -69,7 +69,7 @@ final class MediaCaptureCoordinator: NSObject, WKScriptMessageHandler {
                 do {
                     let fid = try IdentityFrameStore.shared.extract(from: vid)
                     callback(["action": "extractIdentityFrame", "ok": true,
-                              "id": fid, "name": IdentityFrameStore.frameName])
+                              "id": fid, "name": IdentityFrameStore.bodyName])
                 } catch {
                     callback(["action": "extractIdentityFrame", "ok": false,
                               "error": error.localizedDescription])
@@ -86,7 +86,7 @@ final class MediaCaptureCoordinator: NSObject, WKScriptMessageHandler {
             }
         case "previewIdentityFrame":
             if let fid = body["frameId"] as? String, let presenter = presenter {
-                let vc = IdentityFramePreview(frameId: fid)
+                let vc = IdentityFramePreview(frameID: fid)
                 let nav = UINavigationController(rootViewController: vc)
                 nav.modalPresentationStyle = .formSheet
                 nav.navigationBar.tintColor = UIColor(red: 0.788, green: 0.663, blue: 0.388, alpha: 1)

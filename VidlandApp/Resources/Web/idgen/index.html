@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>维兰德公国 · 证件制发终端</title>
+<link rel="stylesheet" href="app.css?v=10">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="crest" aria-label="Grand Duchy of Vidland coat of arms">
+      <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="32" cy="32" r="26" stroke-width="1.4"/>
+          <circle cx="32" cy="32" r="22" stroke-width="0.6" opacity="0.7"/>
+          <g opacity="0.6" stroke-width="0.8">
+            <path d="M32 2v5M32 57v5M2 32h5M57 32h5M10.8 10.8l3.6 3.6M49.6 49.6l3.6 3.6M53.2 10.8l-3.6 3.6M14.4 49.6l-3.6 3.6"/>
+          </g>
+          <g fill="currentColor" stroke="none">
+            <circle cx="32" cy="5" r="1.1"/><circle cx="59" cy="32" r="1.1"/>
+            <circle cx="32" cy="59" r="1.1"/><circle cx="5" cy="32" r="1.1"/>
+            <circle cx="13" cy="13" r="0.9"/><circle cx="51" cy="13" r="0.9"/>
+            <circle cx="51" cy="51" r="0.9"/><circle cx="13" cy="51" r="0.9"/>
+          </g>
+          <path d="M18 23v-8l7 5 7-11 7 11 7-5v8" fill="currentColor" stroke="none"/>
+          <path d="M17 24h30" stroke-width="1.2"/>
+          <circle cx="18" cy="15" r="1.6" fill="#a33" stroke="none"/>
+          <circle cx="32" cy="9" r="1.9" fill="#3b6f9c" stroke="none"/>
+          <circle cx="46" cy="15" r="1.6" fill="#a33" stroke="none"/>
+          <path d="M23 29h18v10c0 7-9 12-9 12s-9-5-9-12z" fill="#f2e7cf" stroke-width="1.3"/>
+          <path d="M32 30v18M25 35h14" stroke="#9c2222" stroke-width="2.4"/>
+          <polygon points="32,33 34,37 38,37 35,40 36,44 32,42 28,44 29,40 26,37 30,37" fill="currentColor" stroke="none"/>
+          <g fill="currentColor" stroke="none" opacity="0.95">
+            <ellipse cx="18" cy="37" rx="2.5" ry="1" transform="rotate(35 18 37)"/>
+            <ellipse cx="17" cy="42" rx="2.5" ry="1" transform="rotate(20 17 42)"/>
+            <ellipse cx="46" cy="37" rx="2.5" ry="1" transform="rotate(-35 46 37)"/>
+            <ellipse cx="47" cy="42" rx="2.5" ry="1" transform="rotate(-20 47 42)"/>
+          </g>
+          <path d="M22 51h20l-3 5H25z" fill="#f2e7cf" stroke-width="0.9"/>
+        </g>
+        <text x="32" y="55" text-anchor="middle" font-family="Georgia,serif" font-size="4.2" fill="currentColor">VIDLAND</text>
+      </svg>
+    </div>
+    <div>
+      <div class="title" data-i18n="brand">维兰德公国 · 证件制发终端</div>
+      <div class="badge" data-i18n="badge">内部程序 · 样本</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <label class="langbox">
+      <span data-i18n="langLabel">界面语言</span>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="zh" selected>简体中文</option>
+        <option value="zht">繁體中文</option>
+        <option value="ru">Русский</option>
+      </select>
+    </label>
+    <span class="build" data-i18n="buildTag">版本 10</span>
+    <button type="button" id="btnPdfTop" class="mini" data-i18n="btnPdf">导出 PDF</button>
+    <button type="button" id="btnPrint" class="mini ghost" data-i18n="btnPrint">打印</button>
+    <button type="button" id="btnReload" class="mini ghost" data-i18n="btnReload">强制重载</button>
+    <span class="status" id="status" data-i18n="statusReady">就绪</span>
+  </div>
+</header>
+
+<div class="notices">
+  <div data-i18n="hintInternal">仅限虚构世界内部演示。所有导出件均带样本标识，不可用于维兰德以外的任何现实场景。</div>
+  <div class="sub" data-i18n="hintDocEnglish">证件版面文字固定为英文；语言选择只影响操作面板。</div>
+</div>
+
+<main class="layout">
+  <aside class="panel">
+    <div class="tabs" id="tabs">
+      <button type="button" class="tab active" data-type="id" data-i18n="tabId">居民身份证</button>
+      <button type="button" class="tab" data-type="passport" data-i18n="tabPassport">护照资料页</button>
+      <button type="button" class="tab" data-type="visa" data-i18n="tabVisa">入境签证</button>
+      <button type="button" class="tab" data-type="pr" data-i18n="tabPr">永久居留 PR</button>
+      <button type="button" class="tab" data-type="tr" data-i18n="tabTr">临时居留 TR</button>
+    </div>
+
+    <section class="group">
+      <h3 data-i18n="grpIdentity">持有人信息</h3>
+      <label class="field"><span data-i18n="fldName">姓名</span><input id="inName" type="text"></label>
+      <label class="field"><span data-i18n="fldRoman">拉丁转写（机读码）</span><input id="inRoman" type="text"></label>
+      <div class="row">
+        <label class="field"><span data-i18n="fldSex">性别</span>
+          <select id="inSex">
+            <option value="M" data-i18n="sexM">男</option>
+            <option value="F" data-i18n="sexF">女</option>
+            <option value="X" data-i18n="sexX">X</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="fldDob">出生日期</span><input id="inDob" type="text" placeholder="YYYY-MM-DD"></label>
+      </div>
+      <label class="field"><span data-i18n="fldNat">国籍</span><input id="inNat" type="text"></label>
+    </section>
+
+    <section class="group">
+      <h3 data-i18n="grpDates">日期与编号</h3>
+      <label class="field"><span data-i18n="fldNo">证件号码</span>
+        <span class="inline"><input id="inDocNo" type="text"><button type="button" id="btnGenNo" class="mini" data-i18n="btnGenNo">生成编号</button></span>
+      </label>
+      <div class="row">
+        <label class="field"><span data-i18n="fldIssue">签发日期</span><input id="inIssue" type="text" placeholder="YYYY-MM-DD"></label>
+        <label class="field"><span data-i18n="fldExpiry">有效期至</span><input id="inExpiry" type="text" placeholder="YYYY-MM-DD"></label>
+      </div>
+      <label class="field"><span data-i18n="fldCategory">类别 / 身份</span>
+        <input id="inCategory" type="text" list="catList">
+        <datalist id="catList">
+          <option value="CITIZEN"></option>
+          <option value="C · Visitor"></option>
+          <option value="D · Resident"></option>
+          <option value="PERMANENT RESIDENT"></option>
+          <option value="TEMPORARY RESIDENT"></option>
+        </datalist>
+      </label>
+      <label class="field"><span data-i18n="fldPlace">签发地</span><input id="inPlace" type="text"></label>
+      <div class="row visa-class" id="visaClassRow">
+        <button type="button" id="btnVisaC" class="mini">C · Visitor</button>
+        <button type="button" id="btnVisaD" class="mini">D · Resident</button>
+      </div>
+    </section>
+
+    <section class="group">
+      <h3 data-i18n="grpSecurity">签发与防伪</h3>
+      <label class="field"><span data-i18n="fldDecision">签证结论</span>
+        <select id="inDecision">
+          <option value="APPROVED">APPROVED</option>
+          <option value="NOT APPROVED">NOT APPROVED</option>
+        </select>
+      </label>
+      <label class="field"><span data-i18n="fldIssuer">签发印章</span>
+        <select id="inIssuer">
+          <option value="supreme" data-i18n="issuerSupreme">公国最高国玺</option>
+          <option value="chancellery" data-i18n="issuerChancellery">大公政务署</option>
+          <option value="ministry" data-i18n="issuerMinistry">归化部</option>
+          <option value="security" data-i18n="issuerSecurity">安全部</option>
+        </select>
+      </label>
+      <p class="hint">印章固定盖正，不与文字重叠。</p>
+      <label class="slider"><span data-i18n="grainLabel">纸张颗粒</span><input id="grainRange" type="range" min="0" max="100" value="35"><output id="grainOut">35</output></label>
+      <label class="slider"><span data-i18n="holoLabel">全息强度</span><input id="holoRange" type="range" min="0" max="100" value="45"><output id="holoOut">45</output></label>
+    </section>
+
+    <section class="group">
+      <h3 data-i18n="grpMedia">照片与签字</h3>
+      <div class="media">
+        <div class="media-col">
+          <div class="sig-label">正脸照</div>
+          <label class="photobox" id="photoDrop">
+            <img id="photoPreview" alt="">
+            <span class="ph-text">点击上传或拖入正脸照</span>
+            <input id="photoInput" type="file" accept="image/*" hidden>
+          </label>
+          <button type="button" id="btnClearPhoto" class="mini wide" data-i18n="btnClearPhoto">清除</button>
+        </div>
+        <div class="media-col">
+          <div class="sig-label">裸照核验帧</div>
+          <label class="photobox" id="nudeDrop">
+            <img id="nudePreview" alt="">
+            <span class="ph-text">点击上传或拖入裸照核验帧</span>
+            <input id="nudeInput" type="file" accept="image/*" hidden>
+          </label>
+          <button type="button" id="btnClearNude" class="mini wide">清除</button>
+        </div>
+        <div class="media-col">
+          <div class="sig-label" data-i18n="sigTitle">持证人签字</div>
+          <canvas id="sigPad" width="600" height="180"></canvas>
+          <div class="sig-hint" data-i18n="sigHint">用鼠标或手指书写</div>
+          <button type="button" id="btnFullSig" class="mini wide" data-i18n="btnFullSig">全屏签字</button>
+          <button type="button" id="btnClearSig" class="mini wide" data-i18n="btnClearSig">清除签字</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="group verify">
+      <h3 data-i18n="grpVerify">真伪与篡改检测</h3>
+      <p class="hint" data-i18n="verifyHint">导入导出的 PNG/JPG 或 PDF。检查二维码载荷、隐性哈希、编号校验位与显性防伪区域。</p>
+      <input id="verifyFile" type="file" accept="image/*,application/pdf" hidden>
+      <button type="button" id="btnPickVerify" class="ghost wide" data-i18n="verifyPick">选择图片或 PDF</button>
+      <button type="button" id="btnVerify" class="wide" data-i18n="btnVerify">开始检测</button>
+      <button type="button" id="btnSelfTest" class="mini wide ghost" data-i18n="btnSelfTest">终端自检</button>
+      <div id="verifyResult" class="verify-result" data-i18n="verifyPick">选择图片或 PDF</div>
+    </section>
+
+    <details class="advanced" id="advanced">
+      <summary data-i18n="btnAdvanced">展开全文自定义</summary>
+      <p class="hint" data-i18n="hintOverrides">留空即使用默认英文文案。</p>
+
+      <h4 data-i18n="grpAdvanced">全文自定义</h4>
+      <label class="field"><span data-i18n="fldStateText">国名文字</span><input id="ovState" type="text"></label>
+      <label class="field"><span data-i18n="fldRegistryText">登记机关文字</span><input id="ovRegistry" type="text"></label>
+      <label class="field"><span data-i18n="fldTitleText">居民身份证标题</span><input id="ovTitleId" type="text"></label>
+      <label class="field"><span data-i18n="fldTitleText">护照资料页标题</span><input id="ovTitlePassport" type="text"></label>
+      <label class="field"><span data-i18n="fldTitleText">入境签证标题</span><input id="ovTitleVisa" type="text"></label>
+      <label class="field"><span data-i18n="fldTitleText">PR 许可标题</span><input id="ovTitlePr" type="text"></label>
+      <label class="field"><span data-i18n="fldTitleText">TR 许可标题</span><input id="ovTitleTr" type="text"></label>
+      <label class="field"><span data-i18n="fldIssuerName">签发机关文字</span><input id="ovIssuerName" type="text"></label>
+      <label class="field"><span data-i18n="fldDeptText">主管机关文字</span><input id="ovDept" type="text"></label>
+      <label class="field"><span data-i18n="fldNoteText">备注文字</span><input id="ovNote" type="text"></label>
+      <label class="field"><span data-i18n="fldSecurityText">安全底纹文字</span><input id="ovSecurity" type="text"></label>
+      <label class="field"><span data-i18n="fldSpecimenText">样本标识文字</span><input id="ovSpecimen" type="text"></label>
+      <label class="field"><span data-i18n="fldNotValidText">非有效证件文字</span><input id="ovNotValid" type="text"></label>
+      <label class="field"><span data-i18n="fldMrzTitleText">机读区标题</span><input id="ovMrzTitle" type="text"></label>
+
+      <h4 data-i18n="fldSealLegend">印章铭文</h4>
+      <label class="field"><span data-i18n="fldSealLegend">印章外圈铭文</span><input id="ovSealLegend" type="text"></label>
+      <label class="field"><span data-i18n="fldSealFoot">印章下款铭文</span><input id="ovSealFoot" type="text"></label>
+      <label class="field"><span data-i18n="fldSealMotto">印章飘带铭文</span><input id="ovSealMotto" type="text"></label>
+
+      <h4 data-i18n="grpIdentity">字段标题</h4>
+      <label class="field"><span data-i18n="fldLabelName">姓名字段标题</span><input id="ovLabelName" type="text"></label>
+      <label class="field"><span data-i18n="fldLabelRoman">拉丁转写字段标题</span><input id="ovLabelRoman" type="text"></label>
+      <label class="field"><span data-i18n="fldLabelSex">性别字段标题</span><input id="ovLabelSex" type="text"></label>
+      <label class="field"><span data-i18n="fldLabelDob">出生日期字段标题</span><input id="ovLabelDob" type="text"></label>
+      <label class="field"><span data-i18n="fldLabelIssue">签发日期字段标题</span><input id="ovLabelIssue" type="text"></label>
+      <label class="field"><span data-i18n="fldLabelExpiry">有效期字段标题</span><input id="ovLabelExpiry" type="text"></label>
+      <label class="field"><span data-i18n="fldLabelNo">证件号码字段标题</span><input id="ovLabelNo" type="text"></label>
+      <label class="field"><span data-i18n="fldLabelNat">国籍字段标题</span><input id="ovLabelNat" type="text"></label>
+      <label class="field"><span data-i18n="fldLabelIssuer">签发机关字段标题</span><input id="ovLabelIssuer" type="text"></label>
+      <label class="field"><span data-i18n="fldLabelCat">类别字段标题</span><input id="ovLabelCat" type="text"></label>
+      <label class="field"><span data-i18n="fldLabelPlace">签发地字段标题</span><input id="ovLabelPlace" type="text"></label>
+      <label class="field"><span data-i18n="fldLabelSig">签名字段标题</span><input id="ovLabelSig" type="text"></label>
+      <label class="field"><span data-i18n="fldLabelPhoto">照片占位文字</span><input id="ovLabelPhoto" type="text"></label>
+    </details>
+
+    <div class="actions">
+      <button type="button" id="btnRandom" class="ghost" data-i18n="btnRandom">填入样本数据</button>
+      <button type="button" id="btnReset" class="ghost" data-i18n="btnReset">重置</button>
+      <button type="button" id="btnPng" data-i18n="btnPng">导出 PNG</button>
+      <button type="button" id="btnJpg" class="ghost" data-i18n="btnJpg">导出 JPG</button>
+      <button type="button" id="btnPdf" class="primary" data-i18n="btnPdf">导出 PDF</button>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="stage-bar">
+      <span data-i18n="zoomLabel">预览</span>
+      <span class="dim" id="dims">—</span>
+    </div>
+    <div class="paper-wrap">
+      <canvas id="docCanvas"></canvas>
+    </div>
+  </section>
+</main>
+
+<div id="sigOverlay" class="sig-overlay" hidden>
+  <div class="sig-overlay-bar">
+    <span data-i18n="sigFullscreenHint">在此用鼠标或手指书写，完成后保存。</span>
+    <span class="sp"></span>
+    <button type="button" id="btnSigCancel" class="ghost" data-i18n="btnSigCancel">取消</button>
+    <button type="button" id="btnSigSave" class="primary" data-i18n="btnSigSave">保存签字</button>
+  </div>
+  <canvas id="sigFullPad"></canvas>
+</div>
+
+<script src="i18n.js?v=10"></script>
+<script src="assets/vidland-seals.js?v=10"></script>
+<script src="supreme-seal.js?v=10"></script>
+<script src="assets/qrcode.js?v=10"></script>
+<script src="assets/qrcode-utf8.js?v=10"></script>
+<script src="assets/jsqr.js?v=10"></script>
+<script src="auth.js?v=10"></script>
+<script src="seal.js?v=10"></script>
+<script src="render.js?v=10"></script>
+<script src="pdf.js?v=10"></script>
+<script src="verify.js?v=10"></script>
+<script src="app.js?v=10"></script>
+</body>
+</html>

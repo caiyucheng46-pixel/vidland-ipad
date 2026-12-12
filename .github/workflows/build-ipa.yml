@@ -1,0 +1,46 @@
+name: Build Vidland iPad IPA
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode
+        run: echo "Xcode $(xcode-select -p)"
+
+      - name: List schemes
+        run: xcodebuild -project VidlandApp.xcodeproj -list
+
+      - name: Build unsigned
+        run: |
+          xcodebuild -project VidlandApp.xcodeproj \
+            -scheme VidlandApp \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            ENABLE_BITCODE=NO \
+            build
+
+      - name: Pack IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/VidlandApp.app Payload/
+          zip -qr VidlandApp-unsigned.ipa Payload
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VidlandApp-unsigned-IPA
+          path: VidlandApp-unsigned.ipa
+          retention-days: 90

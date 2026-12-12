@@ -57,8 +57,8 @@ final class IdentityFrameStore {
         let faceTime = CMTime(value: Int64(max(0, dur * 0.12) * 600), timescale: 600)
         let bodyTime = CMTime(value: Int64(max(0, dur * 0.55) * 600), timescale: 600)
 
-        let faceCG: CGImage
-        let bodyCG: CGImage
+        var faceCG: CGImage!
+        var bodyCG: CGImage!
         do {
             faceCG = try gen.copyCGImage(at: faceTime, actualTime: nil)
             bodyCG = try gen.copyCGImage(at: bodyTime, actualTime: nil)

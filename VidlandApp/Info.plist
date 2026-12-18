@@ -26,6 +26,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key><string>仅在您主动点击导出身份帧时，才向照片库写入一张影像。</string>
 	<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 	<key>ITSAppUsesNonExemptEncryption</key><false/>
+	<key>NSFileProtectionComplete</key><true/>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

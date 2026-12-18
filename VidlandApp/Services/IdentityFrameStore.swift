@@ -105,6 +105,52 @@ final class IdentityFrameStore {
         return bodyByAsset[videoAssetId]
     }
 
+    /// 影像被删除时清掉 UserDefaults 悬挂映射，并擦除对应明文导出副本。
+    func forget(assetID: String) {
+        lock.lock()
+        let fkeys = faceByAsset.filter { $0.value == assetID }.map { $0.key }
+        let bkeys = bodyByAsset.filter { $0.value == assetID }.map { $0.key }
+        fkeys.forEach { faceByAsset.removeValue(forKey: $0) }
+        bkeys.forEach { bodyByAsset.removeValue(forKey: $0) }
+        persist()
+        lock.unlock()
+        eraseExports(containing: String(assetID.prefix(8)))
+    }
+
+    func forgetAll(assetIDs: [String]) {
+        assetIDs.forEach { forget(assetID: $0) }
+        lock.lock()
+        faceByAsset.removeAll(); bodyByAsset.removeAll()
+        persist()
+        lock.unlock()
+        eraseAllExports()
+    }
+
+    private func exportsDir() -> URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("VDL-Exports", isDirectory: true)
+    }
+
+    private func eraseExports(containing token: String) {
+        let dir = exportsDir()
+        guard let items = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return }
+        for name in items where name.contains(token) {
+            wipe(dir.appendingPathComponent(name))
+        }
+    }
+
+    private func eraseAllExports() {
+        let dir = exportsDir()
+        guard let items = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return }
+        for name in items { wipe(dir.appendingPathComponent(name)) }
+    }
+
+    private func wipe(_ url: URL) {
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        try? Data(repeating: 0, count: 4096).write(to: url, options: .atomic)
+        try? FileManager.default.removeItem(at: url)
+    }
+
     /// 读取帧明文（仅内存，供预览/导出用；调用方用完即弃）。
     func frameData(_ frameId: String) -> Data? {
         switch SecureMediaVault.shared.openImage(frameId) {

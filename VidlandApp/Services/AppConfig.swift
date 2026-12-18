@@ -84,7 +84,7 @@ enum AppConfig {
     /// 只清 .default() 数据存储，保留进程池本身以免运行中的 WebView 崩溃。
     static func purgeWebViewData(completion: (() -> Void)? = nil) {
         let store = WKWebsiteDataStore.default()
-        store.removeData(ofTypes: store.allWebsiteDataTypes,
+        store.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(),
                          modifiedSince: Date.distantPast) {
             URLCache.shared.removeAllCachedResponses()
             completion?()

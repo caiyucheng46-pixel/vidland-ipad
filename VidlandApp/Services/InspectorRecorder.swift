@@ -38,6 +38,7 @@ final class InspectorRecorder: UIViewController {
     private var recording = false
     private var startedAt: Date?
     private var outputURL: URL?
+    private var finalURL: URL?
     private var micConnected = false
 
     override func viewDidLoad() {
@@ -281,30 +282,47 @@ final class InspectorRecorder: UIViewController {
             try? ct.insertTimeRange(n, of: nt, at: .zero)
         }
 
-        let finalURL = FileManager.default.temporaryDirectory
+        let final = FileManager.default.temporaryDirectory
             .appendingPathComponent("vdl-insp-final-\(UUID().uuidString).mp4")
+        finalURL = final
         guard let exporter = AVAssetExportSession(asset: composition,
                                                   presetName: AVAssetExportPresetHighestQuality) else {
             deliver(raw, duration: duration)
             return
         }
-        exporter.outputURL = finalURL
+        exporter.outputURL = final
         exporter.outputFileType = .mp4
         exporter.exportAsynchronously { [weak self] in
             guard let self = self else { return }
             if exporter.status == .completed {
-                self.deliver(finalURL, duration: duration)
+                self.deliver(final, duration: duration)
             } else {
                 self.deliver(raw, duration: duration)
             }
         }
     }
 
+    /// 明文临时文件安全擦除：先覆写再删除，避免隐私数据残留。
+    private func wipeTemp(_ url: URL?) {
+        guard let u = url, FileManager.default.fileExists(atPath: u.path) else { return }
+        try? Data(repeating: 0, count: 4096).write(to: u, options: .atomic)
+        try? FileManager.default.removeItem(at: u)
+    }
+
     private func deliver(_ url: URL?, duration: Double) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            guard let url = url else { self.dismiss(animated: true); return }
-            self.dismiss(animated: true) { self.onFinish?(url, duration) }
+            // 口令音频永远不再需要；无论成功失败都擦除。
+            self.wipeTemp(self.narrationURL); self.narrationURL = nil
+            // 若交付的是 raw，说明合成失败，final 副本也要擦除。
+            if let delivered = url, delivered == self.outputURL {
+                self.wipeTemp(self.finalURL); self.finalURL = nil
+            }
+            if let delivered = url, delivered == self.finalURL {
+                self.wipeTemp(self.outputURL); self.outputURL = nil
+            }
+            guard let out = url else { self.dismiss(animated: true); return }
+            self.dismiss(animated: true) { self.onFinish?(out, duration) }
         }
     }
 
@@ -313,6 +331,10 @@ final class InspectorRecorder: UIViewController {
         countdownTimer?.invalidate()
         if liveSynth.isSpeaking { liveSynth.stopSpeaking(at: .immediate) }
         if session.isRunning { session.stopRunning() }
+        // 取消时擦除全部明文临时文件（含尚未交付的录像）。
+        wipeTemp(narrationURL); narrationURL = nil
+        wipeTemp(outputURL); outputURL = nil
+        wipeTemp(finalURL); finalURL = nil
         dismiss(animated: true) { [weak self] in self?.onCancel?() }
     }
 }

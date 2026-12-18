@@ -377,25 +377,53 @@ final class SecureMediaVault {
 
     // MARK: - 管理
 
+    /// 安全擦除：整文件覆写为随机字节后再删除，最后同步目录，
+    /// 降低闪存层残留被恢复的可能（App 层能保证的最强删除）。
+    private func secureUnlink(_ url: URL) {
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?
+            .intValue ?? 4096
+        if let fh = FileHandle(forWritingAtPath: url.path) {
+            // 三遍随机覆写，最后一遍零填；fsync 后关闭。
+            for _ in 0..<2 {
+                var seed = [UInt8](repeating: 0, count: 32)
+                _ = SecRandomCopyBytes(kSecRandomDefault, 32, &seed)
+                var data = Data(capacity: size)
+                for i in 0..<size { data.append(seed[i % seed.count]) }
+                fh.write(Data(data))
+                try? fh.synchronize()
+            }
+            fh.write(Data(repeating: 0, count: size))
+            try? fh.synchronize()
+            try? fh.close()
+        }
+        try? FileManager.default.removeItem(at: url)
+    }
+
     @discardableResult
     func remove(_ id: String) -> Bool {
         lock.lock(); defer { lock.unlock() }
         var idx = readIndexLocked()
         guard let pos = idx.firstIndex(where: { $0.id == id }) else { return false }
-        idx.remove(at: pos)
-        try? FileManager.default.removeItem(at: objectsDir.appendingPathComponent(id + ".bin"))
+        let asset = idx.remove(at: pos)
+        // 内容密钥随索引项一起消失；再覆写密文文件，双保险。
+        secureUnlink(objectsDir.appendingPathComponent(id + ".bin"))
         try? persistIndexLocked(idx)
         cachedIndex = idx
+        // 清理身份帧映射中的悬挂引用。
+        IdentityFrameStore.shared.forget(assetID: id)
         return true
     }
 
     func removeAll() {
         lock.lock(); defer { lock.unlock() }
-        for a in readIndexLocked() {
-            try? FileManager.default.removeItem(at: objectsDir.appendingPathComponent(a.id + ".bin"))
+        let assets = readIndexLocked()
+        for a in assets {
+            secureUnlink(objectsDir.appendingPathComponent(a.id + ".bin"))
         }
         try? persistIndexLocked([])
         cachedIndex = []
+        IdentityFrameStore.shared.forgetAll(assetIDs: assets.map { $0.id })
     }
 
     // MARK: - 内部

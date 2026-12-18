@@ -93,6 +93,13 @@ final class MediaCaptureCoordinator: NSObject, WKScriptMessageHandler {
                 presenter.present(nav, animated: true)
                 callback(["action": "previewIdentityFrame", "ok": true])
             }
+        case "purgeAll":
+            // 全清：影像沙箱 + 身份帧映射 + 导出副本 + WebView 持久数据。
+            // 登记册本体由 Web 层 /api/store/reset 负责，二者配合完成彻底清除。
+            SecureMediaVault.shared.removeAll()
+            AppConfig.purgeWebViewData {
+                self.callback(["action": "purgeAll", "ok": true])
+            }
         case "say":
             if let text = body["text"] as? String {
                 InspectorVoice.shared.say(text, force: true)

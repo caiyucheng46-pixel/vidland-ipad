@@ -67,7 +67,8 @@ enum AppConfig {
             say: function (text) { return this.call({action:'say', text:text||''}); },
             saySequence: function (lines) { return this.call({action:'saySequence', lines:lines||[]}); },
             stopVoice: function () { return this.call({action:'stopVoice'}); },
-            setVoice: function (on) { return this.call({action:'setVoice', on:!!on}); }
+            setVoice: function (on) { return this.call({action:'setVoice', on:!!on}); },
+            purgeAll: function () { return this.call({action:'purgeAll'}); }
           };
         })();
         """
@@ -77,5 +78,16 @@ enum AppConfig {
         content.add(MediaCaptureCoordinator.shared, name: "vdlNative")
         c.userContentController = content
         return c
+    }
+
+    /// 全清时擦除 WKWebView 持久化数据（Cookie / localStorage / 磁盘缓存）。
+    /// 只清 .default() 数据存储，保留进程池本身以免运行中的 WebView 崩溃。
+    static func purgeWebViewData(completion: (() -> Void)? = nil) {
+        let store = WKWebsiteDataStore.default()
+        store.removeData(ofTypes: store.allWebsiteDataTypes,
+                         modifiedSince: Date.distantPast) {
+            URLCache.shared.removeAllCachedResponses()
+            completion?()
+        }
     }
 }

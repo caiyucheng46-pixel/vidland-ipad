@@ -11,6 +11,7 @@ struct VaultBrowserView: View {
     @State private var image: UIImage?
     @State private var player: AVPlayer?
     @State private var loader: SecureAssetLoader?
+    @State private var statusObservation: NSKeyValueObservation?
     @State private var message = ""
     @State private var showMessage = false
 
@@ -147,12 +148,22 @@ struct VaultBrowserView: View {
         } else {
             let l = SecureAssetLoader(assetId: a.id)
             loader = l
-            player = l.makePlayer()
+            let p = l.makePlayer()
+            player = p
+            // 监听解码/加载失败：AVAssetResourceLoader 出错时不要停在无限转圈。
+            statusObservation = p.currentItem?.observe(\.status, options: [.initial, .new]) { item, _ in
+                if item.status == .failed {
+                    let d = item.error?.localizedDescription ?? "未知解码错误"
+                    DispatchQueue.main.async { self.notify("播放失败：\(d)") }
+                }
+            }
         }
     }
 
     private func closeDetail() {
         player?.pause()
+        statusObservation?.invalidate()
+        statusObservation = nil
         player = nil
         loader = nil
         image = nil

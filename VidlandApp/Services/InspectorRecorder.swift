@@ -34,10 +34,8 @@ final class InspectorRecorder: UIViewController {
     private var writer: AVAssetWriter?
     private let writerQueue = DispatchQueue(label: "vdl.inspector.writer", qos: .userInitiated)
 
-    private let liveSynth = AVSpeechSynthesizer()
     private var narrationSynth: AVSpeechSynthesizer?   // 强引用，保证 write 回调完成
     private var narrationURL: URL?
-    private var utterance: AVSpeechUtterance?
 
     private var preview = AVCaptureVideoPreviewLayer()
     private var statusLabel = UILabel()
@@ -70,7 +68,7 @@ final class InspectorRecorder: UIViewController {
         super.viewWillDisappear(animated)
         countdownTimer?.invalidate()
         if session.isRunning { session.stopRunning() }
-        if liveSynth.isSpeaking { liveSynth.stopSpeaking(at: .immediate) }
+        InspectorVoice.shared.stop()
         // 被强制下滑/系统退出且尚未交付时，通知 JS 侧解除等待，避免 Promise 永久挂起。
         if !delivered {
             delivered = true
@@ -175,12 +173,14 @@ final class InspectorRecorder: UIViewController {
             statusLabel.text = "口令为空 · 点开始后仅录制现场声音"
             return
         }
+        // 预合成专用 utterance：只用于 write 生成 CAF 音轨，绝不拿去现场 speak。
+        // 现场播报另走 InspectorVoice.shared（独立引擎 + 已配置的混音会话），
+        // 同一个 utterance 被两个 synthesizer 使用会导致现场完全无声。
         let u = AVSpeechUtterance(string: text)
         u.voice = AVSpeechSynthesisVoice(language: "zh-CN")
         u.rate = 0.46
         u.pitchMultiplier = 0.86
         u.volume = 1.0
-        utterance = u
 
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("vdl-narration-\(UUID().uuidString).caf")
@@ -267,8 +267,14 @@ final class InspectorRecorder: UIViewController {
         startButton.isHidden = true
         stopButton.isHidden = false
 
-        // 与录制同一时刻启动现场播报（声音进入视频通过后续音轨合成保证）。
-        if let u = utterance { liveSynth.speak(u) }
+        // 与录制同一时刻启动现场播报。
+        // 用 InspectorVoice.shared 而非独立 liveSynth：它的音频会话是
+        // .playAndRecord + .mixWithOthers + .defaultToSpeaker，录制时不会被掐断。
+        // 重新激活会话后再播，确保相机启动后仍可出声。
+        InspectorVoice.shared.prepareForRecording()
+        if !script.isEmpty {
+            InspectorVoice.shared.saySequence(script)
+        }
     }
 
     /// 停止并封存。任何路径都必须走到 deliver，绝不把用户卡在「正在封存…」。
@@ -278,7 +284,7 @@ final class InspectorRecorder: UIViewController {
         recording = false
         countdownTimer?.invalidate()
         stopButton.isEnabled = false
-        if liveSynth.isSpeaking { liveSynth.stopSpeaking(at: .immediate) }
+        InspectorVoice.shared.stop()
 
         let dur = startedAt.map { Date().timeIntervalSince($0) } ?? 0
         statusLabel.text = "正在封存…"
@@ -425,7 +431,7 @@ final class InspectorRecorder: UIViewController {
     @objc private func cancel() {
         if finalizing { return }   // 封存中忽略取消，避免中断交付
         countdownTimer?.invalidate()
-        if liveSynth.isSpeaking { liveSynth.stopSpeaking(at: .immediate) }
+        InspectorVoice.shared.stop()
         if session.isRunning { session.stopRunning() }
         forceDeliver(nil)
     }

@@ -124,6 +124,16 @@ final class IdentityFrameStore {
         return a.id
     }
 
+    /// 取任意视频的首帧作为海报图（内存截帧，不落明文）。
+    func posterData(for assetId: String) -> Data? {
+        let loader = SecureAssetLoader(assetId: assetId)
+        let gen = AVAssetImageGenerator(asset: loader.makeAsset())
+        gen.appliesPreferredTrackTransform = true
+        gen.maximumSize = CGSize(width: 640, height: 640)
+        guard let cg = try? gen.copyCGImage(at: .zero, actualTime: nil) else { return nil }
+        return UIImage(cgImage: cg).jpegData(compressionQuality: 0.8)
+    }
+
     /// 现场拍摄的正脸照直接登记为正脸帧（不经视频截帧）。
     func registerFaceImage(data: Data, sourceId: String) -> String? {
         guard let a = try? SecureMediaVault.shared.store(

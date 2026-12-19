@@ -259,7 +259,10 @@ final class LocalServer {
         }
         var r = Resp(status: 200, body: method == "HEAD" ? Data() : data)
         r.headers["Content-Type"] = mime(name)
-        r.headers["Cache-Control"] = "no-cache"
+        // 静态资源来自 App bundle：版本随 IPA 更新，必须禁止 WebView 复用旧副本。
+        r.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        r.headers["Pragma"] = "no-cache"
+        r.headers["Expires"] = "0"
         return r
     }
 

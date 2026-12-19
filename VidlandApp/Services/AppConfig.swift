@@ -58,6 +58,12 @@ enum AppConfig {
             extractIdentityFrame: function (videoId) {
               return this.call({action:'extractIdentityFrame', videoId:videoId||''});
             },
+            getAssetDataURL: function (assetId) {
+              return this.call({action:'getAssetDataURL', assetId:assetId||''});
+            },
+            playAsset: function (assetId) {
+              return this.call({action:'playAsset', assetId:assetId||''});
+            },
             getIdentityFrameDataURL: function (frameId) {
               return this.call({action:'getIdentityFrameDataURL', frameId:frameId||''});
             },

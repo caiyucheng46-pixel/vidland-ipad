@@ -19,7 +19,7 @@ final class IdentityFramePicker: UIViewController {
     private let doneBtn = UIButton(type: .system)
     private let statusLabel = UILabel()
     private var duration: Double = 0
-    private var timeObserver: Any?
+    private var timeObserver: NSKeyValueObservation?
     private var faceID: String?
     private var bodyID: String?
 

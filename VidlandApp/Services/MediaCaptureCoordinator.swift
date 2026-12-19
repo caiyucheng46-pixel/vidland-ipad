@@ -64,6 +64,22 @@ final class MediaCaptureCoordinator: NSObject, WKScriptMessageHandler {
                  "createdAt": a.createdAt, "note": a.note]
             }
             callback(["action": "listExamSheets", "ok": true, "assets": assets])
+        case "pickIdentityFrames":
+            if let vid = body["videoId"] as? String, let presenter = presenter {
+                let picker = IdentityFramePicker(videoId: vid)
+                picker.onDone = { [weak self] faceID, bodyID in
+                    guard let self = self else { return }
+                    var p: [String: Any] = ["action": "pickIdentityFrames", "ok": true,
+                                            "videoId": vid]
+                    if let f = faceID { p["faceId"] = f }
+                    if let b = bodyID { p["bodyId"] = b; p["id"] = b; p["name"] = IdentityFrameStore.bodyName }
+                    self.callback(p)
+                }
+                let nav = UINavigationController(rootViewController: picker)
+                nav.modalPresentationStyle = .fullScreen
+                nav.navigationBar.tintColor = UIColor(red: 0.788, green: 0.663, blue: 0.388, alpha: 1)
+                presenter.present(nav, animated: true)
+            }
         case "extractIdentityFrame":
             if let vid = body["videoId"] as? String {
                 do {
@@ -171,15 +187,15 @@ final class MediaCaptureCoordinator: NSObject, WKScriptMessageHandler {
 
         let rec = InspectorRecorder()
         rec.script = script
-        rec.prepareSeconds = max(1, min(10, prepare))
+        rec.prepareSeconds = max(1, min(60, prepare))
         rec.useFrontCamera = (kind == .face || kind == .fullBody ||
                               kind == .identityDisplay || kind == .natIdentity ||
                               kind == .natReading || kind == .natOath)
         rec.modalPresentationStyle = .fullScreen
         rec.onFinish = { [weak self] url, duration in
             guard let self = self else { return }
-            let isIdentity = (kind == .identityDisplay)
-            self.ingest(videoURL: url, duration: duration, ext: "mp4", autoFrame: isIdentity)
+            // 身份帧不再自动截取：录完由用户在选帧器里拖动时间轴自行选定。
+            self.ingest(videoURL: url, duration: duration, ext: "mp4", autoFrame: false)
         }
         rec.onCancel = { [weak self] in
             self?.callback(["action": "inspectRecord", "ok": false, "cancelled": true])

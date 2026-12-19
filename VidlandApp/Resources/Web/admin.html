@@ -675,6 +675,30 @@
         payload.biometrics.frames.map(function (f) { return '<img src="' + esc(f.data) + '" alt="live frame">'; }).join('') + '</div>' +
         '<div class="small mono muted mt">' + esc(payload.biometrics.attestation || '') + '</div>';
     }
+    /* 新版申请：影像以加密沙箱 id 引用，异步读取后展示正脸帧/全身帧/视频。 */
+    var mediaIds = [];
+    if (payload && payload.biometrics) {
+      var bg = payload.biometrics;
+      if (bg.face && bg.face.id) mediaIds.push({ id: bg.face.id, kind: 'face', label: '正脸帧' });
+      if (bg.frame && bg.frame.id) mediaIds.push({ id: bg.frame.id, kind: 'face', label: '全身帧' });
+      if (bg.faceId) mediaIds.push({ id: bg.faceId, kind: 'face', label: '正脸帧' });
+      if (bg.video && bg.video.id) mediaIds.push({ id: bg.video.id, kind: 'video', label: '持证件全裸展示视频' });
+      if (bg.body && bg.body.id) mediaIds.push({ id: bg.body.id, kind: 'face', label: '全身帧' });
+    }
+    if (payload && payload.identityFrameId) {
+      mediaIds.push({ id: payload.identityFrameId, kind: 'face', label: '身份帧' });
+    }
+    if (mediaIds.length) {
+      var seen = {}, uniq = [];
+      mediaIds.forEach(function (m) { if (!seen[m.id]) { seen[m.id] = 1; uniq.push(m); } });
+      html += '<h4 style="margin:14px 0 8px;font-size:13px">身份与影像证据</h4>' +
+        '<div class="bio-strip" data-app-media>' +
+        uniq.map(function (m, i) {
+          return '<div class="app-media-item" data-media="' + i + '" data-id="' + esc(m.id) + '" data-kind="' + esc(m.kind) + '">' +
+            '<span class="small muted">' + esc(m.label) + '</span>' +
+            '<div class="media-ph"><span class="small muted">读取中…</span></div></div>';
+        }).join('') + '</div>';
+    }
     if (a.certRefs && a.certRefs.length) html += '<div class="small mt"><b>' + esc(t('m.app.certRefs')) + ':</b> ' + a.certRefs.map(esc).join(' · ') + '</div>';
 
     /* Full history for this subject */
@@ -700,6 +724,33 @@
         }).join('') + '</div>';
     }
     V.modal(t('m.app.detail'), html, [{ label: t('a.close'), cls: 'secondary' }]);
+    /* 异步填充影像证据：只从本机加密沙箱读取，不经网络。 */
+    if (uniq && uniq.length && global.vdlNative && global.vdlNative.getAssetDataURL) {
+      Promise.all(uniq.map(function (m, i) {
+        return global.vdlNative.getAssetDataURL(m.id).then(function (r) {
+          var box = document.querySelector('[data-app-media] [data-media="' + i + '"] .media-ph');
+          if (!box) return;
+          if (!r || !r.ok || !r.dataURL) {
+            box.innerHTML = '<span class="small muted">影像不可用</span>';
+            return;
+          }
+          if (m.kind === 'video') {
+            box.innerHTML = '<img src="' + esc(r.dataURL) + '" alt="视频首帧" style="cursor:pointer">' +
+              '<button class="btn sm" data-play="' + esc(m.id) + '">播放视频</button>';
+            var pb = box.querySelector('[data-play]');
+            if (pb) pb.onclick = function () {
+              if (global.vdlNative.playAsset) global.vdlNative.playAsset(m.id);
+            };
+            var img = box.querySelector('img');
+            if (img) img.onclick = function () {
+              if (global.vdlNative.playAsset) global.vdlNative.playAsset(m.id);
+            };
+          } else {
+            box.innerHTML = '<img src="' + esc(r.dataURL) + '" alt="' + esc(m.label) + '">';
+          }
+        });
+      }));
+    }
   }
 
   async function decide(appId, action) {

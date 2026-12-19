@@ -17,11 +17,17 @@ final class SecureAssetLoader: NSObject, AVAssetResourceLoaderDelegate {
 
     init(assetId: String) { self.assetId = assetId }
 
+    /// 用沙箱里记录的真实扩展名构造 URL，避免 .m4v/.mp4 不一致导致
+    /// AVPlayer 按错误类型解析而卡在加载态。
+    private var streamURL: URL {
+        let ext = vault.asset(assetId)?.ext ?? "mp4"
+        return URL(string: "\(SecureAssetLoader.scheme)://\(assetId)/stream.\(ext)")!
+    }
+
     /// 构造安全 AVAsset：明文只在解密回调内存中，不落临时文件。
     /// 供 AVAssetImageGenerator 截帧与 AVPlayer 播放共用。
     func makeAsset() -> AVAsset {
-        let url = URL(string: "\(SecureAssetLoader.scheme)://\(assetId)/stream.m4v")!
-        let av = AVURLAsset(url: url)
+        let av = AVURLAsset(url: streamURL)
         av.resourceLoader.setDelegate(self, queue: DispatchQueue(label: "vdl.secure.loader"))
         return av
     }
@@ -29,8 +35,7 @@ final class SecureAssetLoader: NSObject, AVAssetResourceLoaderDelegate {
     /// 构造播放用的 AVPlayer。调用方必须强引用返回的 loader，
     /// 否则资源加载器被释放、播放会失败。
     func makePlayer() -> AVPlayer {
-        let url = URL(string: "\(SecureAssetLoader.scheme)://\(assetId)/stream.m4v")!
-        let av = AVURLAsset(url: url)
+        let av = AVURLAsset(url: streamURL)
         av.resourceLoader.setDelegate(self, queue: DispatchQueue(label: "vdl.secure.loader"))
         return AVPlayer(playerItem: AVPlayerItem(asset: av))
     }
@@ -58,10 +63,12 @@ final class SecureAssetLoader: NSObject, AVAssetResourceLoaderDelegate {
         if let info = request.contentInformationRequest {
             info.isByteRangeAccessSupported = true
             info.contentLength = Int64(a.byteCount)
+            // 明确给出 UTI，AVPlayer 不再依赖 URL 扩展名猜测类型。
             info.contentType = UTType(filenameExtension: a.ext)?.identifier
+                ?? (a.ext == "jpg" ? "public.jpeg" : "public.mpeg-4")
         }
         if let data = request.dataRequest {
-            let offset = Int(data.currentOffset)
+            let offset = max(0, Int(data.currentOffset))
             let requested = data.requestedLength
             let length = requested == Int.max ? a.byteCount - offset : requested
             do {

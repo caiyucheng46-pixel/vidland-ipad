@@ -8,7 +8,16 @@ import AVFoundation
 ///   1. 进入时把口令预合成为临时音频文件（离线合成，不依赖外放被麦克风拾取）
 ///   2. 点「开始」经过准备倒计时后，同时启动录制与现场语音播报
 ///   3. 停止后，用 AVMutableComposition 把口令音轨与现场麦克风音轨合并导出
-/// 因此回放视频能听到检查员口令 + 现场声音，两者从同一时刻起算。
+///
+/// 生产级健壮性（本轮修复）：
+///   - AVAssetWriter 用「第一帧时间戳」startSession，不再用 .zero。
+///     旧写法在相机单调时钟下会让 writer 判定缺失数十万秒数据 → status=failed
+///     → finishWriting 的 completion 永不回调 → 永远停在「正在封存…」。
+///   - finishWriting / AVAssetExportSession 均带 watchdog 兜底，任何一步静默失败
+///     都会在超时后强制交付已录制内容，绝不把用户卡在封存界面。
+///   - deliver 幂等且「先回调业务、后 dismiss」，不依赖 dismiss 的 completion，
+///     保证影像一定入库、影像库一定能看到。
+///   - 交付前校验文件有效性，空文件不会入库污染影像库。
 final class InspectorRecorder: UIViewController {
 
     var script: [String] = []
@@ -26,6 +35,7 @@ final class InspectorRecorder: UIViewController {
     private let writerQueue = DispatchQueue(label: "vdl.inspector.writer", qos: .userInitiated)
 
     private let liveSynth = AVSpeechSynthesizer()
+    private var narrationSynth: AVSpeechSynthesizer?   // 强引用，保证 write 回调完成
     private var narrationURL: URL?
     private var utterance: AVSpeechUtterance?
 
@@ -41,6 +51,13 @@ final class InspectorRecorder: UIViewController {
     private var finalURL: URL?
     private var micConnected = false
 
+    // MARK: - 健壮性状态
+    private var sessionStarted = false     // writer 是否已用首帧时间戳 startSession
+    private var finalizing = false
+    private var delivered = false
+    private var watchdog: DispatchWorkItem?
+    private var exporter: AVAssetExportSession?   // 强引用，保证导出 completion 回调
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor(hex: 0x081626)
@@ -54,6 +71,14 @@ final class InspectorRecorder: UIViewController {
         countdownTimer?.invalidate()
         if session.isRunning { session.stopRunning() }
         if liveSynth.isSpeaking { liveSynth.stopSpeaking(at: .immediate) }
+        // 被强制下滑/系统退出且尚未交付时，通知 JS 侧解除等待，避免 Promise 永久挂起。
+        if !delivered {
+            delivered = true
+            wipeTemp(narrationURL); narrationURL = nil
+            wipeTemp(outputURL); outputURL = nil
+            wipeTemp(finalURL); finalURL = nil
+            onCancel?()
+        }
     }
 
     // MARK: - 相机
@@ -127,7 +152,7 @@ final class InspectorRecorder: UIViewController {
         startButton.setTitle("开始（准备 \(prepareSeconds) 秒）", for: .normal)
         startButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
         startButton.tintColor = UIColor(hex: 0xC9A763)
-        startButton.frame = CGRect(x: 20, y: 28, width: 240, height: 52)
+        startButton.frame = CGRect(x: 20, y: 28, width: 250, height: 52)
         startButton.addTarget(self, action: #selector(beginCountdown), for: .touchUpInside)
         startButton.accessibilityLabel = "开始录制与播报"
         bar.addSubview(startButton)
@@ -136,7 +161,7 @@ final class InspectorRecorder: UIViewController {
         stopButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
         stopButton.tintColor = .systemRed
         stopButton.isHidden = true
-        stopButton.frame = CGRect(x: 20, y: 28, width: 240, height: 52)
+        stopButton.frame = CGRect(x: 20, y: 28, width: 250, height: 52)
         stopButton.addTarget(self, action: #selector(finish), for: .touchUpInside)
         stopButton.accessibilityLabel = "停止录制"
         bar.addSubview(stopButton)
@@ -160,8 +185,12 @@ final class InspectorRecorder: UIViewController {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("vdl-narration-\(UUID().uuidString).caf")
         narrationURL = url
-        var file: AVAudioFile?
+
+        // 强引用 synthesizer，否则 write 的异步回调会因对象释放而中断，
+        // 生成不完整/空的 CAF，导致后续合成失败。
         let synth = AVSpeechSynthesizer()
+        narrationSynth = synth
+        var file: AVAudioFile?
         synth.write(u) { buffer in
             guard let pcm = buffer as? AVAudioPCMBuffer else { return }
             if file == nil { file = try? AVAudioFile(forWriting: url, settings: pcm.format.settings) }
@@ -218,15 +247,23 @@ final class InspectorRecorder: UIViewController {
             audioInput?.expectsMediaDataInRealTime = true
             if let a = audioInput, micConnected, writer?.canAdd(a) == true { writer?.add(a) }
 
+            // 关键修复：只 startWriting，不 startSession。
+            // startSession 必须用第一帧的真实 PTS，见 captureOutput。
             writer?.startWriting()
-            writer?.startSession(atSourceTime: .zero)
+            if writer?.status != .writing {
+                statusLabel.text = "录制启动失败，请重试"
+                forceDeliver(nil)
+                return
+            }
         } catch {
             statusLabel.text = "录制启动失败：\(error.localizedDescription)"
+            forceDeliver(nil)
             return
         }
 
         recording = true
-        startedAt = Date()
+        sessionStarted = false
+        startedAt = nil
         startButton.isHidden = true
         stopButton.isHidden = false
 
@@ -234,35 +271,66 @@ final class InspectorRecorder: UIViewController {
         if let u = utterance { liveSynth.speak(u) }
     }
 
+    /// 停止并封存。任何路径都必须走到 deliver，绝不把用户卡在「正在封存…」。
     @objc private func finish() {
-        guard recording else { cancel(); return }
+        guard recording, !finalizing else { return }
+        finalizing = true
         recording = false
         countdownTimer?.invalidate()
+        stopButton.isEnabled = false
         if liveSynth.isSpeaking { liveSynth.stopSpeaking(at: .immediate) }
 
         let dur = startedAt.map { Date().timeIntervalSince($0) } ?? 0
-        videoInput?.markAsFinished()
-        audioInput?.markAsFinished()
         statusLabel.text = "正在封存…"
 
-        writer?.finishWriting { [weak self] in
+        // 兜底 watchdog：无论下面的异步链是否回调，都会在超时后强制交付。
+        scheduleWatchdog(duration: dur)
+
+        guard let writer = writer, writer.status == .writing, sessionStarted else {
+            // 没有有效帧（相机权限未开 / session 未起来），直接按取消处理，不入库空文件。
+            forceDeliver(nil)
+            return
+        }
+
+        videoInput?.markAsFinished()
+        audioInput?.markAsFinished()
+        writer.finishWriting { [weak self] in
             guard let self = self else { return }
-            self.mergeNarration(duration: dur)
+            if writer.status == .completed {
+                self.mergeNarration(duration: dur)
+            } else {
+                // writer 失败：降级交付原始文件（AVAssetWriter 已写完的部分仍可播放）。
+                self.forceDeliver(self.outputURL, duration: dur)
+            }
         }
     }
 
-    /// 把口令音轨与现场音轨合成到同一个文件。
+    private func scheduleWatchdog(duration: Double) {
+        watchdog?.cancel()
+        let wait = max(20.0, duration + 20.0)
+        let w = DispatchWorkItem { [weak self] in
+            guard let self = self, self.finalizing, !self.delivered else { return }
+            self.statusLabel.text = "封存耗时较长 · 正在保存已录制内容"
+            self.forceDeliver(self.finalURL ?? self.outputURL, duration: duration)
+        }
+        watchdog = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait, execute: w)
+    }
+
+    /// 把口令音轨与现场音轨合成到同一个文件。失败一律降级交付 raw。
     private func mergeNarration(duration: Double) {
-        guard let raw = outputURL else { deliver(nil, duration: duration); return }
+        guard let raw = outputURL else { forceDeliver(nil, duration: duration); return }
         guard let narration = narrationURL,
-              FileManager.default.fileExists(atPath: narration.path) else {
-            deliver(raw, duration: duration)
+              FileManager.default.fileExists(atPath: narration.path),
+              fileSize(narration) > 1024 else {
+            forceDeliver(raw, duration: duration)   // 口令文件无效 → 交付纯现场录像
             return
         }
+
         let composition = AVMutableComposition()
         let asset = AVAsset(url: raw)
-
         let range = CMTimeRange(start: .zero, duration: asset.duration)
+
         if let vt = asset.tracks(withMediaType: .video).first,
            let ct = composition.addMutableTrack(withMediaType: .video,
                                                 preferredTrackID: kCMPersistentTrackID_Invalid) {
@@ -281,61 +349,85 @@ final class InspectorRecorder: UIViewController {
                                 duration: CMTimeMinimum(narrAsset.duration, asset.duration))
             try? ct.insertTimeRange(n, of: nt, at: .zero)
         }
+        guard composition.tracks(withMediaType: .video).first != nil else {
+            forceDeliver(raw, duration: duration)
+            return
+        }
 
         let final = FileManager.default.temporaryDirectory
             .appendingPathComponent("vdl-insp-final-\(UUID().uuidString).mp4")
         finalURL = final
-        guard let exporter = AVAssetExportSession(asset: composition,
-                                                  presetName: AVAssetExportPresetHighestQuality) else {
-            deliver(raw, duration: duration)
+        guard let exp = AVAssetExportSession(asset: composition,
+                                             presetName: AVAssetExportPresetHighestQuality) else {
+            forceDeliver(raw, duration: duration)
             return
         }
-        exporter.outputURL = final
-        exporter.outputFileType = .mp4
-        exporter.exportAsynchronously { [weak self] in
+        exporter = exp
+        exp.outputURL = final
+        exp.outputFileType = .mp4
+        exp.exportAsynchronously { [weak self] in
             guard let self = self else { return }
-            if exporter.status == .completed {
-                self.deliver(final, duration: duration)
+            if exp.status == .completed, self.fileSize(final) > 2048 {
+                self.forceDeliver(final, duration: duration)
             } else {
-                self.deliver(raw, duration: duration)
+                self.forceDeliver(raw, duration: duration)
             }
         }
     }
 
-    /// 明文临时文件安全擦除：先覆写再删除，避免隐私数据残留。
+    private func fileSize(_ url: URL) -> Int64 {
+        let v = try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber
+        return v?.int64Value ?? 0
+    }
+
+    /// 明文临时文件安全擦除：先覆写再删除。
     private func wipeTemp(_ url: URL?) {
         guard let u = url, FileManager.default.fileExists(atPath: u.path) else { return }
         try? Data(repeating: 0, count: 4096).write(to: u, options: .atomic)
         try? FileManager.default.removeItem(at: u)
     }
 
-    private func deliver(_ url: URL?, duration: Double) {
+    /// 唯一交付出口：幂等；先回调业务入库，再 dismiss。
+    private func forceDeliver(_ url: URL?, duration: Double = 0) {
+        guard !delivered else { return }
+        delivered = true
+        watchdog?.cancel(); watchdog = nil
+        finalizing = false
+        exporter = nil
+
+        // 校验有效文件：小于 2KB 视为空录制，不入库。
+        var usable: URL? = url
+        if let u = url, fileSize(u) < 2048 { usable = nil }
+
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            // 口令音频永远不再需要；无论成功失败都擦除。
+            self.narrationSynth?.stopSpeaking(at: .immediate)
+            self.narrationSynth = nil
             self.wipeTemp(self.narrationURL); self.narrationURL = nil
-            // 若交付的是 raw，说明合成失败，final 副本也要擦除。
-            if let delivered = url, delivered == self.outputURL {
-                self.wipeTemp(self.finalURL); self.finalURL = nil
-            }
-            if let delivered = url, delivered == self.finalURL {
+
+            if let out = usable {
+                if out == self.outputURL {
+                    self.wipeTemp(self.finalURL); self.finalURL = nil
+                } else if out == self.finalURL {
+                    self.wipeTemp(self.outputURL); self.outputURL = nil
+                }
+                // 关键：先触发入库，再关闭界面。不依赖 dismiss 的 completion。
+                self.onFinish?(out, duration)
+            } else {
                 self.wipeTemp(self.outputURL); self.outputURL = nil
+                self.wipeTemp(self.finalURL); self.finalURL = nil
+                self.onCancel?()
             }
-            guard let out = url else { self.dismiss(animated: true); return }
-            self.dismiss(animated: true) { self.onFinish?(out, duration) }
+            self.dismiss(animated: true)
         }
     }
 
     @objc private func cancel() {
-        recording = false
+        if finalizing { return }   // 封存中忽略取消，避免中断交付
         countdownTimer?.invalidate()
         if liveSynth.isSpeaking { liveSynth.stopSpeaking(at: .immediate) }
         if session.isRunning { session.stopRunning() }
-        // 取消时擦除全部明文临时文件（含尚未交付的录像）。
-        wipeTemp(narrationURL); narrationURL = nil
-        wipeTemp(outputURL); outputURL = nil
-        wipeTemp(finalURL); finalURL = nil
-        dismiss(animated: true) { [weak self] in self?.onCancel?() }
+        forceDeliver(nil)
     }
 }
 
@@ -346,12 +438,21 @@ extension InspectorRecorder: AVCaptureVideoDataOutputSampleBufferDelegate,
     func captureOutput(_ output: AVCaptureOutput,
                        didOutput sampleBuffer: CMSampleBuffer,
                        from connection: AVCaptureConnection) {
-        guard recording, writer?.status == .writing else { return }
+        guard recording, let writer = writer, writer.status == .writing else { return }
+
         if output === videoOutput {
             guard let input = videoInput, input.isReadyForMoreMediaData else { return }
+            if !sessionStarted {
+                let pts = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
+                guard pts.isValid, pts.value != 0 else { return }
+                // 关键修复：用第一帧的真实时间戳建立时间轴。
+                writer.startSession(atSourceTime: pts)
+                sessionStarted = true
+                startedAt = Date()
+            }
             input.append(sampleBuffer)
         } else if output === audioOutput {
-            guard let input = audioInput, input.isReadyForMoreMediaData else { return }
+            guard sessionStarted, let input = audioInput, input.isReadyForMoreMediaData else { return }
             input.append(sampleBuffer)
         }
     }

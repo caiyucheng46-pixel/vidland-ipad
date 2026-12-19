@@ -43,7 +43,10 @@ struct TerminalWebView: UIViewRepresentable {
     private func load(_ web: WKWebView) {
         isLoading = true
         loadError = nil
-        web.load(URLRequest(url: url))
+        // 必须忽略本地缓存：覆盖安装后 App 沙盒里的 WKWebView diskCache 仍保留旧 JS/HTML，
+        // 默认缓存策略会让用户看到上一版界面，误以为改动没生效。
+        web.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData,
+                            timeoutInterval: 15))
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {

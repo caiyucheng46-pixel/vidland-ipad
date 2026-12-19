@@ -64,6 +64,11 @@ final class MediaCaptureCoordinator: NSObject, WKScriptMessageHandler {
                  "createdAt": a.createdAt, "note": a.note]
             }
             callback(["action": "listExamSheets", "ok": true, "assets": assets])
+        case "captureFaceFrame":
+            // 正脸帧独立采集：现场拍一张正脸照，加密入库并登记为正脸帧。
+            let source = body["sourceId"] as? String ?? ""
+            self.currentToken = body["_token"] as? String ?? ""
+            captureFaceFrame(sourceId: source)
         case "pickIdentityFrames":
             if let vid = body["videoId"] as? String, let presenter = presenter {
                 let picker = IdentityFramePicker(videoId: vid)
@@ -177,6 +182,21 @@ final class MediaCaptureCoordinator: NSObject, WKScriptMessageHandler {
         presenter.present(picker, animated: true)
     }
 
+    /// 正脸帧独立采集：拍照 → 加密入库 → 登记为正脸帧。
+    private var faceFrameSourceId: String = ""
+    private func captureFaceFrame(sourceId: String) {
+        guard let presenter = presenter else { return }
+        faceFrameSourceId = sourceId
+        let picker = UIImagePickerController()
+        picker.delegate = self
+        picker.sourceType = .camera
+        picker.mediaTypes = ["public.image"]
+        picker.cameraDevice = .front
+        picker.allowsEditing = false
+        picker.modalPresentationStyle = .fullScreen
+        presenter.present(picker, animated: true)
+    }
+
     /// 检查员录制：准备倒计时后，录制与语音同启，语音混入视频音轨。
     func inspectRecord(kind: SecureMediaVault.Kind, label: String, note: String,
                        script: [String], prepare: Int) {
@@ -217,7 +237,16 @@ extension MediaCaptureCoordinator: UIImagePickerControllerDelegate,
         if let videoURL = info[.mediaURL] as? URL {
             ingest(videoURL: videoURL, duration: duration, ext: "mp4")
         } else if let image = info[.originalImage] as? UIImage {
-            if let data = image.jpegData(compressionQuality: 0.92) {
+            if !faceFrameSourceId.isEmpty {
+                // 正脸帧独立采集分支
+                if let data = image.jpegData(compressionQuality: 0.92) {
+                    let id = IdentityFrameStore.shared.registerFaceImage(
+                        data: data, sourceId: faceFrameSourceId)
+                    callback(["action": "captureFaceFrame", "ok": id != nil,
+                              "faceId": id ?? "", "id": id ?? ""])
+                }
+                faceFrameSourceId = ""
+            } else if let data = image.jpegData(compressionQuality: 0.92) {
                 ingest(data: data, duration: 0, ext: "jpg")
             }
         }
@@ -225,8 +254,11 @@ extension MediaCaptureCoordinator: UIImagePickerControllerDelegate,
     }
 
     func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+        let wasFace = !faceFrameSourceId.isEmpty
+        faceFrameSourceId = ""
         picker.dismiss(animated: true)
-        callback(["action": "capture", "ok": false, "cancelled": true])
+        callback(["action": wasFace ? "captureFaceFrame" : "capture",
+                  "ok": false, "cancelled": true])
     }
 
     private func ingest(videoURL: URL, duration: Double, ext: String, autoFrame: Bool = false) {

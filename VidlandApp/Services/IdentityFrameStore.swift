@@ -124,6 +124,20 @@ final class IdentityFrameStore {
         return a.id
     }
 
+    /// 现场拍摄的正脸照直接登记为正脸帧（不经视频截帧）。
+    func registerFaceImage(data: Data, sourceId: String) -> String? {
+        guard let a = try? SecureMediaVault.shared.store(
+            data: data, ext: "jpg", kind: .natIdentity,
+            label: Self.faceName, duration: 0,
+            note: "正脸帧 · 现场独立拍摄 · 源 \(sourceId)") else { return nil }
+        let key = sourceId.isEmpty ? "standalone" : sourceId
+        lock.lock()
+        faceByAsset[key] = a.id
+        persist()
+        lock.unlock()
+        return a.id
+    }
+
     /// 该视频已被用户选定的帧 id。
     func selectedFrames(for videoAssetId: String) -> (face: String?, body: String?) {
         lock.lock(); defer { lock.unlock() }

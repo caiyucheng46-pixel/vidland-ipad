@@ -49,6 +49,9 @@ enum AppConfig {
             listExamSheets: function () {
               return this.call({action:'listExamSheets'});
             },
+            pickIdentityFrames: function (videoId) {
+              return this.call({action:'pickIdentityFrames', videoId:videoId||''});
+            },
             extractIdentityFrame: function (videoId) {
               return this.call({action:'extractIdentityFrame', videoId:videoId||''});
             },
@@ -61,7 +64,7 @@ enum AppConfig {
             inspectRecord: function (kind, label, note, script, prepare) {
               return this.call({action:'inspectRecord', kind:kind||'inspection',
                                 label:label||'', note:note||'', script:script||[],
-                                prepare:prepare||3});
+                                prepare:prepare||20});
             },
             list: function (kind) { return this.call({action:'list', kind:kind||''}); },
             say: function (text) { return this.call({action:'say', text:text||''}); },

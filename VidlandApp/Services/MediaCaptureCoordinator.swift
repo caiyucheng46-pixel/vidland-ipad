@@ -96,6 +96,42 @@ final class MediaCaptureCoordinator: NSObject, WKScriptMessageHandler {
                               "error": error.localizedDescription])
                 }
             }
+        case "getAssetDataURL":
+            if let aid = body["assetId"] as? String,
+               let a = SecureMediaVault.shared.asset(aid) {
+                if a.ext == "jpg" || a.ext == "png" {
+                    switch SecureMediaVault.shared.openImage(aid) {
+                    case .success(let d):
+                        let mime = a.ext == "png" ? "image/png" : "image/jpeg"
+                        callback(["action": "getAssetDataURL", "ok": true,
+                                  "dataURL": "data:\(mime);base64," + d.base64EncodedString()])
+                    case .failure(let e):
+                        callback(["action": "getAssetDataURL", "ok": false,
+                                  "error": e.localizedDescription])
+                    }
+                } else {
+                    // 视频：取首帧作为海报图，供管理端列表中预览。
+                    if let poster = IdentityFrameStore.shared.posterData(for: aid) {
+                        callback(["action": "getAssetDataURL", "ok": true,
+                                  "dataURL": "data:image/jpeg;base64," + poster.base64EncodedString()])
+                    } else {
+                        callback(["action": "getAssetDataURL", "ok": false])
+                    }
+                }
+            } else {
+                callback(["action": "getAssetDataURL", "ok": false])
+            }
+        case "playAsset":
+            if let aid = body["assetId"] as? String, let presenter = presenter,
+               SecureMediaVault.shared.asset(aid) != nil {
+                let vc = SecureVideoPlayer(assetId: aid)
+                let nav = UINavigationController(rootViewController: vc)
+                nav.modalPresentationStyle = .fullScreen
+                presenter.present(nav, animated: true)
+                callback(["action": "playAsset", "ok": true])
+            } else {
+                callback(["action": "playAsset", "ok": false])
+            }
         case "getIdentityFrameDataURL":
             if let fid = body["frameId"] as? String,
                let data = IdentityFrameStore.shared.frameData(fid) {

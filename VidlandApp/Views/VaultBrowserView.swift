@@ -70,7 +70,19 @@ struct VaultBrowserView: View {
         filter == nil ? assets : assets.filter { $0.kind == filter }
     }
 
-    private func refresh() { assets = vault.list().sorted { $0.createdAt > $1.createdAt } }
+    private func refresh() {
+        // 身份帧不单独列出：它们归入对应的展示视频，在视频详情里查看/切换。
+        let hidden = [IdentityFrameStore.faceName, IdentityFrameStore.bodyName,
+                      IdentityFrameStore.legacyName]
+        assets = vault.list()
+            .filter { !( $0.kind == .natIdentity && hidden.contains($0.label) ) }
+            .sorted { $0.createdAt > $1.createdAt }
+    }
+
+    private var isImageAsset: Bool {
+        guard let a = selected else { return false }
+        return a.ext == "jpg" || a.ext == "png"
+    }
 
     private func open(_ a: SecureMediaVault.Asset) { selected = a }
 
@@ -83,7 +95,7 @@ struct VaultBrowserView: View {
     @ViewBuilder
     private func assetRow(_ a: SecureMediaVault.Asset) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: a.ext == "jpg" ? "photo" : "video")
+            Image(systemName: (a.ext == "jpg" || a.ext == "png") ? "photo" : "video")
                 .font(.title3)
                 .foregroundStyle(Color(hex: 0xC9A763))
                 .frame(width: 34)
@@ -114,7 +126,7 @@ struct VaultBrowserView: View {
         NavigationStack {
             ZStack {
                 Color.black.ignoresSafeArea()
-                if a.ext == "jpg" {
+                if isImageAsset {
                     if let img = image {
                         Image(uiImage: img).resizable().scaledToFit()
                     } else {
@@ -130,6 +142,17 @@ struct VaultBrowserView: View {
             .navigationTitle(a.label)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if a.kind == .identityDisplay {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            if let p = player { p.pause() }
+                            showFramePair(a.id)
+                        } label: {
+                            Label("身份帧", systemImage: "person.crop.square")
+                        }
+                        .accessibilityLabel("查看该视频的正脸帧与全身帧")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("关闭") { closeDetail() }
                 }
@@ -140,7 +163,7 @@ struct VaultBrowserView: View {
     }
 
     private func loadDetail(_ a: SecureMediaVault.Asset) {
-        if a.ext == "jpg" {
+        if isImageAsset {
             switch vault.openImage(a.id) {
             case .success(let data): image = UIImage(data: data)
             case .failure(let e): notify(e.localizedDescription)
@@ -173,6 +196,21 @@ struct VaultBrowserView: View {
     private func delete(_ a: SecureMediaVault.Asset) {
         vault.remove(a.id)
         refresh()
+    }
+
+    /// 打开与该视频关联的正脸帧/全身帧查看器。
+    private func showFramePair(_ videoId: String) {
+        guard let win = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene })
+                .flatMap({ $0.windows })
+                .first(where: { $0.isKeyWindow }),
+              var root = win.rootViewController else { return }
+        while let presented = root.presentedViewController { root = presented }
+        let vc = FramePairViewer(videoId: videoId)
+        let nav = UINavigationController(rootViewController: vc)
+        nav.modalPresentationStyle = .formSheet
+        nav.navigationBar.tintColor = UIColor(hex: 0xC9A763)
+        root.present(nav, animated: true)
     }
 
     private func notify(_ s: String) { message = s; showMessage = true }

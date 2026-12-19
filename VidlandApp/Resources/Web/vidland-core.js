@@ -1008,6 +1008,7 @@
         '<div data-steps style="margin-top:10px"></div>' +
         '<div class="btn-row" style="margin-top:12px">' +
           '<button class="btn sm gold" data-identity>录制持证件全裸展示</button>' +
+          '<button class="btn sm secondary" data-pick disabled>选取身份帧</button>' +
           '<button class="btn sm secondary" data-frame disabled>预览身份帧</button>' +
         '</div>' +
         '<div class="no-upload">' + esc(hasNative ? '影像与身份帧仅存本机加密沙箱，不上传、不写入照片库。' : t('bio.noUpload')) + '</div>' +
@@ -1017,6 +1018,7 @@
     var stepsBox = root.querySelector('[data-steps]');
     var status = root.querySelector('[data-status]');
     var recBtn = root.querySelector('[data-identity]');
+    var pickBtn = root.querySelector('[data-pick]');
     var frameBtn = root.querySelector('[data-frame]');
 
     var script = [
@@ -1040,34 +1042,45 @@
       status.innerHTML = done
         ? '<span class="ok">◈ 展示视频已加密封存</span><br>' + esc(state.attestation || '本机采集')
         : '<span class="pend">◈ ' + esc(t('bio.pending')) + '</span>';
+      pickBtn.disabled = !state.video;
       frameBtn.disabled = !state.frame;
+      pickBtn.textContent = state.frame ? '重新选取身份帧' : '选取身份帧';
       recBtn.textContent = done ? '重录持证件全裸展示' : '录制持证件全裸展示';
     }
 
     function record() {
       if (!hasNative) { V.toast('当前环境不支持本机影像采集', 'bad'); return; }
       recBtn.disabled = true;
-      NATIVE.inspectRecord('identityDisplay', '持证件全裸展示', '表单真人确认', script, 3)
+      NATIVE.inspectRecord('identityDisplay', '持证件全裸展示', '表单真人确认', script, 20)
         .then(function (r) {
           recBtn.disabled = false;
           if (!r || !r.ok) { V.toast('采集未完成：' + ((r && r.error) || '已取消'), 'bad'); return; }
           state.video = { id: r.id, at: now(), iso: new Date().toISOString(), bytes: r.byteCount };
           state.attestation = 'native-identity-display · ' + String(r.id).slice(0, 8);
           paint();
-          /* 后台从视频中截取一帧作为身份证明的一部分 */
-          if (NATIVE.extractIdentityFrame) {
-            NATIVE.extractIdentityFrame(r.id).then(function (fr) {
-              if (fr && fr.ok) { state.frame = { id: fr.id, name: fr.name }; paint(); }
-            });
-          }
-          V.toast('展示视频已加密封存', 'good');
+          V.toast('展示视频已加密封存，请点「选取身份帧」自行选定', 'good');
+          if (NATIVE.pickIdentityFrames) { pickFrames(); }
         });
+    }
+    function pickFrames() {
+      if (!state.video || !NATIVE.pickIdentityFrames) return;
+      pickBtn.disabled = true;
+      NATIVE.pickIdentityFrames(state.video.id).then(function (r) {
+        pickBtn.disabled = false;
+        if (!r || !r.ok) { V.toast('未选定身份帧', 'bad'); return; }
+        state.frame = { id: r.bodyId || r.id, faceId: r.faceId || null, name: r.name || 'VDL-BODY-FRAME' };
+        state.attestation = 'native-identity-display · ' + String(state.video.id || '').slice(0, 8) +
+          ' · frames selected';
+        paint();
+        V.toast('身份帧已加密封存', 'good');
+      });
     }
     function previewFrame() {
       if (!state.frame || !NATIVE.previewIdentityFrame) return;
       NATIVE.previewIdentityFrame(state.frame.id);
     }
     recBtn.addEventListener('click', record);
+    pickBtn.addEventListener('click', pickFrames);
     frameBtn.addEventListener('click', previewFrame);
     paint();
 
@@ -2253,7 +2266,7 @@
       var note = [st.ref || '', st.level || '', st.idx + 1 + '/' + (st.protocol || []).length,
                   st.activeId || ''].filter(Boolean).join(' | ');
       global.vdlNative.inspectRecord('inspection',
-        (t('i.checkpoint') || '安检') + ' ' + (st.idx + 1) + ' · ' + ti, note, script, 3)
+        (t('i.checkpoint') || '安检') + ' ' + (st.idx + 1) + ' · ' + ti, note, script, 20)
         .then(function (r) {
           if (!r || !r.ok) { V_toast('采集未完成：' + ((r && r.error) || '已取消'), 'bad'); return; }
           st.stepMedia = st.stepMedia || {};

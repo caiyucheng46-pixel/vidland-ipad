@@ -49,6 +49,9 @@ enum AppConfig {
             listExamSheets: function () {
               return this.call({action:'listExamSheets'});
             },
+            captureFaceFrame: function (sourceId) {
+              return this.call({action:'captureFaceFrame', sourceId:sourceId||''});
+            },
             pickIdentityFrames: function (videoId) {
               return this.call({action:'pickIdentityFrames', videoId:videoId||''});
             },

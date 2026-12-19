@@ -64,6 +64,15 @@ final class MediaCaptureCoordinator: NSObject, WKScriptMessageHandler {
                  "createdAt": a.createdAt, "note": a.note]
             }
             callback(["action": "listExamSheets", "ok": true, "assets": assets])
+        case "openFramePair":
+            if let vid = body["videoId"] as? String, let presenter = presenter {
+                let vc = FramePairViewer(videoId: vid)
+                let nav = UINavigationController(rootViewController: vc)
+                nav.modalPresentationStyle = .formSheet
+                nav.navigationBar.tintColor = UIColor(red: 0.788, green: 0.663, blue: 0.388, alpha: 1)
+                presenter.present(nav, animated: true)
+                callback(["action": "openFramePair", "ok": true])
+            }
         case "captureFaceFrame":
             // 正脸帧独立采集：现场拍一张正脸照，加密入库并登记为正脸帧。
             let source = body["sourceId"] as? String ?? ""

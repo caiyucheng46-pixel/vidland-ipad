@@ -993,6 +993,7 @@
     seed = seed || {};
     var state = {
       video: seed.video || null,
+      face: seed.face || null,
       frame: seed.frame || null,
       attestation: seed.attestation || null
     };
@@ -1008,7 +1009,8 @@
         '<div data-steps style="margin-top:10px"></div>' +
         '<div class="btn-row" style="margin-top:12px">' +
           '<button class="btn sm gold" data-identity>录制持证件全裸展示</button>' +
-          '<button class="btn sm secondary" data-pick disabled>选取身份帧</button>' +
+          '<button class="btn sm secondary" data-face>拍摄正脸帧</button>' +
+          '<button class="btn sm secondary" data-pick disabled>选取全身帧</button>' +
           '<button class="btn sm secondary" data-frame disabled>预览身份帧</button>' +
         '</div>' +
         '<div class="no-upload">' + esc(hasNative ? '影像与身份帧仅存本机加密沙箱，不上传、不写入照片库。' : t('bio.noUpload')) + '</div>' +
@@ -1018,6 +1020,7 @@
     var stepsBox = root.querySelector('[data-steps]');
     var status = root.querySelector('[data-status]');
     var recBtn = root.querySelector('[data-identity]');
+    var faceBtn = root.querySelector('[data-face]');
     var pickBtn = root.querySelector('[data-pick]');
     var frameBtn = root.querySelector('[data-frame]');
 
@@ -1037,11 +1040,14 @@
         '<span>持证件全裸展示视频</span><span class="tag">' +
         (done ? '已封存 · ' + esc(String(state.video.id || '').slice(0, 8)) : t('bio.pending')) +
         '</span></div>' +
-        (state.frame ? '<div class="liveness-step done"><span>身份帧 VDL-IDENTITY-FRAME</span>' +
-          '<span class="tag">已生成</span></div>' : '');
+        (state.face ? '<div class="liveness-step done"><span>正脸帧 VDL-FACE-FRAME</span>' +
+          '<span class="tag">已采集</span></div>' : '') +
+        (state.frame ? '<div class="liveness-step done"><span>全身帧 VDL-BODY-FRAME</span>' +
+          '<span class="tag">已选取</span></div>' : '');
       status.innerHTML = done
         ? '<span class="ok">◈ 展示视频已加密封存</span><br>' + esc(state.attestation || '本机采集')
         : '<span class="pend">◈ ' + esc(t('bio.pending')) + '</span>';
+      faceBtn.textContent = state.face ? '重拍正脸帧' : '拍摄正脸帧';
       pickBtn.disabled = !state.video;
       frameBtn.disabled = !state.frame;
       pickBtn.textContent = state.frame ? '重新选取身份帧' : '选取身份帧';
@@ -1062,6 +1068,17 @@
           if (NATIVE.pickIdentityFrames) { pickFrames(); }
         });
     }
+    function captureFace() {
+      if (!NATIVE.captureFaceFrame) { V.toast('当前环境不支持拍照', 'bad'); return; }
+      faceBtn.disabled = true;
+      NATIVE.captureFaceFrame(state.video ? state.video.id : ('form-' + Date.now())).then(function (r) {
+        faceBtn.disabled = false;
+        if (!r || !r.ok) { V.toast('正脸帧未采集', 'bad'); return; }
+        state.face = { id: r.faceId || r.id };
+        paint();
+        V.toast('正脸帧已加密封存', 'good');
+      });
+    }
     function pickFrames() {
       if (!state.video || !NATIVE.pickIdentityFrames) return;
       pickBtn.disabled = true;
@@ -1080,6 +1097,7 @@
       NATIVE.previewIdentityFrame(state.frame.id);
     }
     recBtn.addEventListener('click', record);
+    faceBtn.addEventListener('click', captureFace);
     pickBtn.addEventListener('click', pickFrames);
     frameBtn.addEventListener('click', previewFrame);
     paint();
@@ -1088,7 +1106,7 @@
       get: function () {
         return {
           frames: state.video ? [state.video] : [],
-          video: state.video, frame: state.frame,
+          video: state.video, face: state.face, frame: state.frame,
           attestation: state.attestation,
           mode: 'native-identity-display'
         };

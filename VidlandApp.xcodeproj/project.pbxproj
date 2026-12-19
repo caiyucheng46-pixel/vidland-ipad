@@ -12,7 +12,7 @@
 				BuildIndependentTargetsInParallel = 1;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					54415247455400000000003C = {
+					54415247455400000000003E = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -27,7 +27,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				54415247455400000000003C /* VidlandApp */,
+				54415247455400000000003E /* VidlandApp */,
 			);
 		};
 
@@ -46,17 +46,18 @@
 		4255494C443A566964000020 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C00001F /* IdentityFrameStore.swift */; };
 		4255494C443A566964000022 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000021 /* IdentityFramePicker.swift */; };
 		4255494C443A566964000024 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000023 /* SecureVideoPlayer.swift */; };
-		4255494C443A566964000026 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000025 /* ExamSheetBridge.swift */; };
-		4255494C443A566964000028 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000027 /* AppLock.swift */; };
-		4255494C443A56696400002A = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000029 /* TerminalWebView.swift */; };
-		4255494C443A56696400002C = { isa = PBXBuildFile; fileRef = 46494C453A5669646C00002B /* RootView.swift */; };
-		4255494C443A56696400002E = { isa = PBXBuildFile; fileRef = 46494C453A5669646C00002D /* AppLockView.swift */; };
-		4255494C443A566964000030 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C00002F /* VaultBrowserView.swift */; };
-		4255494C443A566964000032 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000031 /* Web */; };
-		4255494C443A566964000034 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000033 /* Protocols */; };
-		4255494C443A566964000036 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000035 /* Keys */; };
-		4255494C443A566964000038 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000037 /* Assets.xcassets */; };
-		4255494C443A56696400003A = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000039 /* Info.plist */; };
+		4255494C443A566964000026 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000025 /* FramePairViewer.swift */; };
+		4255494C443A566964000028 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000027 /* ExamSheetBridge.swift */; };
+		4255494C443A56696400002A = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000029 /* AppLock.swift */; };
+		4255494C443A56696400002C = { isa = PBXBuildFile; fileRef = 46494C453A5669646C00002B /* TerminalWebView.swift */; };
+		4255494C443A56696400002E = { isa = PBXBuildFile; fileRef = 46494C453A5669646C00002D /* RootView.swift */; };
+		4255494C443A566964000030 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C00002F /* AppLockView.swift */; };
+		4255494C443A566964000032 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000031 /* VaultBrowserView.swift */; };
+		4255494C443A566964000034 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000033 /* Web */; };
+		4255494C443A566964000036 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000035 /* Protocols */; };
+		4255494C443A566964000038 = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000037 /* Keys */; };
+		4255494C443A56696400003A = { isa = PBXBuildFile; fileRef = 46494C453A5669646C000039 /* Assets.xcassets */; };
+		4255494C443A56696400003C = { isa = PBXBuildFile; fileRef = 46494C453A5669646C00003B /* Info.plist */; };
 		46494C453A5669646C000007 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VidlandApp.swift; sourceTree = "<group>"; };
 		46494C453A5669646C000009 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Terminal.swift; sourceTree = "<group>"; };
 		46494C453A5669646C00000B = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
@@ -72,39 +73,40 @@
 		46494C453A5669646C00001F = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityFrameStore.swift; sourceTree = "<group>"; };
 		46494C453A5669646C000021 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityFramePicker.swift; sourceTree = "<group>"; };
 		46494C453A5669646C000023 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureVideoPlayer.swift; sourceTree = "<group>"; };
-		46494C453A5669646C000025 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExamSheetBridge.swift; sourceTree = "<group>"; };
-		46494C453A5669646C000027 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
-		46494C453A5669646C000029 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalWebView.swift; sourceTree = "<group>"; };
-		46494C453A5669646C00002B = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
-		46494C453A5669646C00002D = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockView.swift; sourceTree = "<group>"; };
-		46494C453A5669646C00002F = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBrowserView.swift; sourceTree = "<group>"; };
-		46494C453A5669646C000031 = { isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = "<group>"; };
-		46494C453A5669646C000033 = { isa = PBXFileReference; lastKnownFileType = folder; path = Protocols; sourceTree = "<group>"; };
-		46494C453A5669646C000035 = { isa = PBXFileReference; lastKnownFileType = folder; path = Keys; sourceTree = "<group>"; };
-		46494C453A5669646C000037 = { isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		46494C453A5669646C000039 = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		50524F44554354524500003B = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VidlandApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		46494C453A5669646C000025 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FramePairViewer.swift; sourceTree = "<group>"; };
+		46494C453A5669646C000027 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExamSheetBridge.swift; sourceTree = "<group>"; };
+		46494C453A5669646C000029 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
+		46494C453A5669646C00002B = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalWebView.swift; sourceTree = "<group>"; };
+		46494C453A5669646C00002D = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		46494C453A5669646C00002F = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockView.swift; sourceTree = "<group>"; };
+		46494C453A5669646C000031 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBrowserView.swift; sourceTree = "<group>"; };
+		46494C453A5669646C000033 = { isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = "<group>"; };
+		46494C453A5669646C000035 = { isa = PBXFileReference; lastKnownFileType = folder; path = Protocols; sourceTree = "<group>"; };
+		46494C453A5669646C000037 = { isa = PBXFileReference; lastKnownFileType = folder; path = Keys; sourceTree = "<group>"; };
+		46494C453A5669646C000039 = { isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		46494C453A5669646C00003B = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		50524F44554354524500003D = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VidlandApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D41494E47524F5550000002 = {
 			isa = PBXGroup;
 			children = (
-				47524F55503A535243000043 /* VidlandApp */,
+				47524F55503A535243000045 /* VidlandApp */,
 				50524F445543545300000003 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		47524F55503A535243000043 = {
+		47524F55503A535243000045 = {
 			isa = PBXGroup;
 			children = (
 				46494C453A5669646C000007 /* VidlandApp.swift */,
-				47524F55503A4D6F64000044 /* Models */,
-				47524F55503A536572000045 /* Services */,
-				47524F55503A566965000046 /* Views */,
-				47524F55503A526573000047 /* Resources */,
+				47524F55503A4D6F64000046 /* Models */,
+				47524F55503A536572000047 /* Services */,
+				47524F55503A566965000048 /* Views */,
+				47524F55503A526573000049 /* Resources */,
 			);
 			path = VidlandApp;
 			sourceTree = "<group>";
 		};
-		47524F55503A4D6F64000044 = {
+		47524F55503A4D6F64000046 = {
 			isa = PBXGroup;
 			children = (
 				46494C453A5669646C000009 /* Terminal.swift */,
@@ -112,7 +114,7 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
-		47524F55503A536572000045 = {
+		47524F55503A536572000047 = {
 			isa = PBXGroup;
 			children = (
 				46494C453A5669646C00000B /* AppConfig.swift */,
@@ -128,30 +130,31 @@
 				46494C453A5669646C00001F /* IdentityFrameStore.swift */,
 				46494C453A5669646C000021 /* IdentityFramePicker.swift */,
 				46494C453A5669646C000023 /* SecureVideoPlayer.swift */,
-				46494C453A5669646C000025 /* ExamSheetBridge.swift */,
-				46494C453A5669646C000027 /* AppLock.swift */,
+				46494C453A5669646C000025 /* FramePairViewer.swift */,
+				46494C453A5669646C000027 /* ExamSheetBridge.swift */,
+				46494C453A5669646C000029 /* AppLock.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
 		};
-		47524F55503A566965000046 = {
+		47524F55503A566965000048 = {
 			isa = PBXGroup;
 			children = (
-				46494C453A5669646C000029 /* TerminalWebView.swift */,
-				46494C453A5669646C00002B /* RootView.swift */,
-				46494C453A5669646C00002D /* AppLockView.swift */,
-				46494C453A5669646C00002F /* VaultBrowserView.swift */,
+				46494C453A5669646C00002B /* TerminalWebView.swift */,
+				46494C453A5669646C00002D /* RootView.swift */,
+				46494C453A5669646C00002F /* AppLockView.swift */,
+				46494C453A5669646C000031 /* VaultBrowserView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
 		};
-		47524F55503A526573000047 = {
+		47524F55503A526573000049 = {
 			isa = PBXGroup;
 			children = (
-				46494C453A5669646C000037 /* Assets.xcassets */,
-				46494C453A5669646C000031 /* Web */,
-				46494C453A5669646C000033 /* Protocols */,
-				46494C453A5669646C000035 /* Keys */,
+				46494C453A5669646C000039 /* Assets.xcassets */,
+				46494C453A5669646C000033 /* Web */,
+				46494C453A5669646C000035 /* Protocols */,
+				46494C453A5669646C000037 /* Keys */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -159,27 +162,27 @@
 		50524F445543545300000003 = {
 			isa = PBXGroup;
 			children = (
-				50524F44554354524500003B /* VidlandApp.app */,
+				50524F44554354524500003D /* VidlandApp.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		54415247455400000000003C = {
+		54415247455400000000003E = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 544346474C4953540000003D;
+			buildConfigurationList = 544346474C4953540000003F;
 			buildPhases = (
-				50484153455F535243000040 /* Sources */,
-				50484153455F465700000042 /* Frameworks */,
-				50484153455F524553000041 /* Resources */,
+				50484153455F535243000042 /* Sources */,
+				50484153455F465700000044 /* Frameworks */,
+				50484153455F524553000043 /* Resources */,
 			);
 			buildRules = ();
 			dependencies = ();
 			name = VidlandApp;
 			productName = VidlandApp;
-			productReference = 50524F44554354524500003B;
+			productReference = 50524F44554354524500003D;
 			productType = "com.apple.product-type.application";
 		};
-		50484153455F535243000040 = {
+		50484153455F535243000042 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -198,27 +201,28 @@
 				4255494C443A566964000020 /* IdentityFrameStore.swift in Sources */,
 				4255494C443A566964000022 /* IdentityFramePicker.swift in Sources */,
 				4255494C443A566964000024 /* SecureVideoPlayer.swift in Sources */,
-				4255494C443A566964000026 /* ExamSheetBridge.swift in Sources */,
-				4255494C443A566964000028 /* AppLock.swift in Sources */,
-				4255494C443A56696400002A /* TerminalWebView.swift in Sources */,
-				4255494C443A56696400002C /* RootView.swift in Sources */,
-				4255494C443A56696400002E /* AppLockView.swift in Sources */,
-				4255494C443A566964000030 /* VaultBrowserView.swift in Sources */,
+				4255494C443A566964000026 /* FramePairViewer.swift in Sources */,
+				4255494C443A566964000028 /* ExamSheetBridge.swift in Sources */,
+				4255494C443A56696400002A /* AppLock.swift in Sources */,
+				4255494C443A56696400002C /* TerminalWebView.swift in Sources */,
+				4255494C443A56696400002E /* RootView.swift in Sources */,
+				4255494C443A566964000030 /* AppLockView.swift in Sources */,
+				4255494C443A566964000032 /* VaultBrowserView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		50484153455F524553000041 = {
+		50484153455F524553000043 = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4255494C443A566964000032 /* Web in Resources */,
-				4255494C443A566964000034 /* Protocols in Resources */,
-				4255494C443A566964000036 /* Keys in Resources */,
-				4255494C443A566964000038 /* Assets.xcassets in Resources */,
+				4255494C443A566964000034 /* Web in Resources */,
+				4255494C443A566964000036 /* Protocols in Resources */,
+				4255494C443A566964000038 /* Keys in Resources */,
+				4255494C443A56696400003A /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		50484153455F465700000042 = {
+		50484153455F465700000044 = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = ();
@@ -234,16 +238,16 @@
 			defaultConfigurationName = Release;
 		};
 
-		544346474C4953540000003D = {
+		544346474C4953540000003F = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				4346473A446562756700003E /* Debug */,
-				4346473A52656C656100003F /* Release */,
+				4346473A4465627567000040 /* Debug */,
+				4346473A52656C6561000041 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		4346473A446562756700003E = {
+		4346473A4465627567000040 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -263,7 +267,7 @@
 			};
 			name = Debug;
 		};
-		4346473A52656C656100003F = {
+		4346473A52656C6561000041 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;

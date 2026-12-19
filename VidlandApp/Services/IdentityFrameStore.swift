@@ -92,6 +92,44 @@ final class IdentityFrameStore {
         try extractProofFrames(from: videoAssetId).bodyID
     }
 
+    /// 用户在时间轴上手动选定的时刻截帧并加密入库。
+    /// role = "face" 写正脸帧，其余写全身帧；返回新帧 asset id。
+    @discardableResult
+    func captureFrame(from videoAssetId: String, at seconds: Double, role: String) throws -> String {
+        let loader = SecureAssetLoader(assetId: videoAssetId)
+        let avAsset = loader.makeAsset()
+        let gen = AVAssetImageGenerator(asset: avAsset)
+        gen.appliesPreferredTrackTransform = true
+        gen.maximumSize = CGSize(width: 1600, height: 1600)
+        let t = CMTime(value: Int64(max(0, seconds) * 600), timescale: 600)
+        let cg: CGImage
+        do {
+            cg = try gen.copyCGImage(at: t, actualTime: nil)
+        } catch {
+            cg = try gen.copyCGImage(at: .zero, actualTime: nil)
+        }
+        guard let png = UIImage(cgImage: cg).pngData() else {
+            throw NSError(domain: "IdentityFrame", code: 3)
+        }
+        let isFace = (role == "face")
+        let name = isFace ? Self.faceName : Self.bodyName
+        let note = (isFace ? "正脸帧" : "裸照帧") + " · 用户手动选定 · 源 \(videoAssetId) · \(String(format: "%.1f", seconds))s"
+        let a = try SecureMediaVault.shared.store(
+            data: png, ext: "png", kind: .natIdentity,
+            label: name, duration: 0, note: note)
+        lock.lock()
+        if isFace { faceByAsset[videoAssetId] = a.id } else { bodyByAsset[videoAssetId] = a.id }
+        persist()
+        lock.unlock()
+        return a.id
+    }
+
+    /// 该视频已被用户选定的帧 id。
+    func selectedFrames(for videoAssetId: String) -> (face: String?, body: String?) {
+        lock.lock(); defer { lock.unlock() }
+        return (faceByAsset[videoAssetId], bodyByAsset[videoAssetId])
+    }
+
     func frameId(for videoAssetId: String) -> String? {
         lock.lock(); defer { lock.unlock() }
         return bodyByAsset[videoAssetId]

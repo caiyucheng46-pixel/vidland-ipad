@@ -607,3 +607,9 @@ select.langsel option{background:var(--navy);color:#fff}
   .stage-card .btn{width:100%;text-align:center}
   .route-legend{gap:10px;font-size:11px}
 }
+
+.bio-strip{display:flex;flex-wrap:wrap;gap:12px}
+.app-media-item{flex:0 0 auto;max-width:220px}
+.app-media-item .media-ph{margin-top:5px;border:1px solid var(--line);background:#f4efe3;border-radius:3px;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}
+.app-media-item .media-ph img{max-width:200px;max-height:150px;object-fit:contain;cursor:pointer}
+.app-media-item .media-ph .btn{margin-top:4px}
